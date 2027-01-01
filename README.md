@@ -46,7 +46,15 @@ The planner excludes designs whose predicted pulmonary loss exceeds the limit, t
 
 ## Surgical Baffle Planner
 
-In **Study 000**, select **Focus on VSD** to see the opening in three MRI planes. Switch to **3D heart reconstruction** and select **Whole heart** to see where the tunnel begins. The pink outline marks the same opening in both views.
+### How to use the planner
+
+1. [Download the planner](https://github.com/adamhaniali1-ctrl/intraventricular-baffle-optimization/releases/download/v1.0.0/Surgical-Baffle-Planner.html), open the file in desktop Chrome and choose **Study 000** at the top right.
+2. Click **Focus on VSD**. The pink outline shows the opening in the heart.
+3. Open **3D heart reconstruction** and click **Whole heart**. Drag to rotate and scroll to zoom.
+4. Open **Candidate generation**. Select **#016**, click **Compare two designs**, then select **#125**. Click **Oblique** for a close-up.
+5. Choose **A** or **B** and click **Narrowest** to find the tightest part of that tunnel.
+
+**To save a design**, close the comparison, open **Candidate ranking**, select a design and click **Export 3D model**.
 
 | MRI segmentation | 3D heart reconstruction |
 | --- | --- |
@@ -54,7 +62,7 @@ In **Study 000**, select **Focus on VSD** to see the opening in three MRI planes
 
 ### Comparing two patches
 
-Select **Compare two designs** and switch to **Oblique**. Both views keep the same anatomy and camera angle. The gold patch on the left curves differently from the green patch on the right.
+The planner shows design 016 in gold and design 125 in green from the same angle.
 
 ![Surgical Baffle Planner comparing candidate 016 in gold and 125 in green, with a cross section of 016 on the right.](docs/planner/comparison.jpg)
 
@@ -65,7 +73,7 @@ Select **Compare two designs** and switch to **Oblique**. Both views keep the sa
 
 ![Candidate ranking with design 016 selected, the tunnel inside the heart, and the corresponding MRI section and measurements.](docs/planner/ranking.jpg)
 
-The released viewer ranks 288 saved designs for this heart using geometry and a viscous loss estimate. Select a design to inspect its measurements or export the 3D model. [Follow the walkthrough](planner/README.md) to reproduce these views.
+The released viewer ranks 288 saved designs for this heart using geometry and a viscous loss estimate.
 
 </details>
 
@@ -155,7 +163,7 @@ The clinical question is whether these choices prevent obstruction as children g
 
 ## Software and reproducibility
 
-[Download the Surgical Baffle Planner](https://github.com/adamhaniali1-ctrl/intraventricular-baffle-optimization/releases/download/v1.0.0/Surgical-Baffle-Planner.html) and open the file in desktop Chrome. Follow the [Study 000 walkthrough](planner/README.md) to compare designs 016 and 125.
+[Download the Surgical Baffle Planner](https://github.com/adamhaniali1-ctrl/intraventricular-baffle-optimization/releases/download/v1.0.0/Surgical-Baffle-Planner.html) and open the file in desktop Chrome. See the [five steps above](#how-to-use-the-planner) to compare designs 016 and 125.
 
 The browser includes four prepared MRI studies with 288 saved candidates each. It ranks these using geometry and a viscous loss estimate. The public release contains reference networks without trained clinical weights. It supports research and education only.
 

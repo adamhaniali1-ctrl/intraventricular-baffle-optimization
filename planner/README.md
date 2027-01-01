@@ -1,16 +1,22 @@
 # Surgical Baffle Planner
 
-[Download the offline planner](https://github.com/adamhaniali1-ctrl/intraventricular-baffle-optimization/releases/download/v1.0.0/Surgical-Baffle-Planner.html) and open the downloaded HTML in desktop Chrome with WebGL 2 enabled. No server or sign-in is required. The prepared study data travel with the file.
+## How to use the planner
 
-## Compare three designs in Study 000
+1. [Download the planner](https://github.com/adamhaniali1-ctrl/intraventricular-baffle-optimization/releases/download/v1.0.0/Surgical-Baffle-Planner.html), open the file in desktop Chrome and choose **Study 000** at the top right.
+2. Click **Focus on VSD**. The pink outline shows the opening in the heart.
+3. Open **3D heart reconstruction** and click **Whole heart**. Drag to rotate and scroll to zoom.
+4. Open **Candidate generation**. Select **#016**, click **Compare two designs**, then select **#125**. Click **Oblique** for a close-up.
+5. Choose **A** or **B** and click **Narrowest** to find the tightest part of that tunnel.
 
-1. Select **Study 000**. Under **MRI segmentation**, use **Focus on VSD** to see the opening face on. Under **3D heart reconstruction**, select **Whole heart** to place it in context.
-2. Open **Candidate generation → In heart**. Search for `016` and select the result. Choose **Compare two designs**, select **B**, then search for and select `125`. Choose **Oblique** to see both patches from the same angle.
-3. Select **A** and press **Narrowest**. The section counter should read **38 / 49** and the area **190.0 mm²**. Select **B** and press **Narrowest** again to locate its minimum of **245.3 mm²**. To compare a third design, replace B with `058`.
-4. Use **Scan** to move along the tunnel. **Inspect on MRI** overlays the candidate on the image.
-5. Close the comparison and open **Candidate ranking** to view scores. **Export 3D model** saves a GLB containing translucent red anatomy and individually named tunnel components. OBJ and STL exports are for geometric inspection. The 1 mm display thickness is an illustration.
+**To save a design**, close the comparison, open **Candidate ranking**, select a design and click **Export 3D model**.
 
 ![The planner shows the narrowest section of design 016 alongside design 125.](../docs/planner/comparison.jpg)
+
+**Try it yourself.** Design 016 narrows to 190.0 mm² at section 38 of 49. Design 125 narrows to 245.3 mm². Click **Scan** to move along the tunnel or **Inspect on MRI** to see it on the scan.
+
+## How the viewer works
+
+The planner works offline in desktop Chrome with WebGL 2 enabled. The GLB export includes translucent red anatomy and the tunnel. The 1 mm display thickness is illustrative.
 
 The [research design](../README.md#algorithms) uses BaffleGraph to predict pressure losses in place of CFD. This offline viewer does not run a trained BaffleGraph model.
 
