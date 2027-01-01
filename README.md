@@ -209,6 +209,3 @@ The model check runs a synthetic volume through VSD-RimNet and two synthetic pat
 
 </details>
 
-### Attribution
-
-The Study 000 rendering and prepared volumes adapt [HVSMR-2.0 by Pace et al.](https://doi.org/10.6084/m9.figshare.c.7074755.v2) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The VSD masks, baffle designs and rankings are project additions. See [data provenance](planner/README.md#attribution) and [software citation](CITATION.cff).
