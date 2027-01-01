@@ -14,6 +14,40 @@ A surgeon can sketch several alternatives, but moving the stitch line changes th
 
 This project asks whether geometric optimization can lower pressure loss toward the aorta without increasing pressure loss toward the lungs, and whether a neural network can replace CFD throughout that search.
 
+## Surgical Baffle Planner
+
+<a name="how-to-use-the-planner"></a>
+
+[Download the planner](https://github.com/adamhaniali1-ctrl/intraventricular-baffle-optimization/releases/download/v1.0.0/Surgical-Baffle-Planner.html), open the file in desktop Chrome and choose **Study 000** in the top right. Follow the four tabs from left to right to compare patch designs for the same heart.
+
+### MRI segmentation
+
+Click **Focus on VSD** to see the opening between the heart’s lower chambers from three angles. The pink outline marks the same opening on the MRI slices and the 3D cutaway. Switch to **Standard** to see where it sits in the full scan.
+
+![Three MRI planes centered on the pink VSD mask beside a cutaway view of the heart.](docs/planner/vsd.jpg)
+
+### 3D heart reconstruction
+
+Click **Whole heart**, then drag to rotate the model and scroll to zoom. Find the pink outline again and look for the orange aorta above it. These are the two ends the tunnel needs to connect.
+
+![Study 000 reconstructed in 3D with the VSD outlined in pink and the aorta shown in orange.](docs/planner/heart.jpg)
+
+### Candidate generation
+
+Select **#016**, click **Compare two designs**, then select **#125**. Choose **Oblique** to see both tunnels from the same angle. Select **A** or **B** and click **Narrowest** to move the white ring to the tightest part of that tunnel.
+
+![The planner compares design 016 in gold and 125 in green. The MRI panel shows section 38 of 49 for design 016, with an area of 190.0 mm².](docs/planner/comparison.jpg)
+
+### Candidate ranking
+
+Click **Close comparison** and open **Candidate ranking**. The list orders 288 saved designs by score, with lower scores first. Select a design to review its length, volume and minimum opening area. Click **Export 3D model** to save the heart with the selected tunnel.
+
+![Candidate ranking with design 016 selected, the tunnel inside the heart, and the corresponding MRI section and measurements.](docs/planner/ranking.jpg)
+
+![Study 000 with the VSD, baffle and aortic end labeled. Designs 016, 058 and 125 have minimum areas of 190.0, 227.4 and 245.3 square millimeters.](docs/plates/heart-and-patches.png)
+
+*Each curve tracks the tunnel’s area from the VSD to the aorta across [49 cross sections](docs/sections.csv). The gold dot marks the narrowest point. Design 016 is 1.3 mm shorter than 125, yet its narrowest opening is about 23% smaller.*
+
 ## Algorithms
 
 ### VSD-RimNet locates the opening
@@ -43,47 +77,6 @@ BaffleGraph is a graph neural network designed to predict **aortic and pulmonary
 ![Two rows of linked sections represent the aortic and pulmonary routes. The network groups neighboring sections and produces one pressure estimate per route.](docs/plates/graph.png)
 
 The planner excludes designs whose predicted pulmonary loss exceeds the limit, then selects the remaining design with the lowest predicted aortic loss. If none qualify, it flags the case for review. **No CFD run is needed to compare designs or select the final patch.** CFD supplies training examples and an independent reference for validation.
-
-## Surgical Baffle Planner
-
-### How to use the planner
-
-1. [Download the planner](https://github.com/adamhaniali1-ctrl/intraventricular-baffle-optimization/releases/download/v1.0.0/Surgical-Baffle-Planner.html), open the file in desktop Chrome and choose **Study 000** at the top right.
-2. Click **Focus on VSD**. The pink outline shows the opening in the heart.
-3. Open **3D heart reconstruction** and click **Whole heart**. Drag to rotate and scroll to zoom.
-4. Open **Candidate generation**. Select **#016**, click **Compare two designs**, then select **#125**. Click **Oblique** for a close-up.
-5. Choose **A** or **B** and click **Narrowest** to find the tightest part of that tunnel.
-
-**To save a design**, close the comparison, open **Candidate ranking**, select a design and click **Export 3D model**.
-
-| MRI segmentation | 3D heart reconstruction |
-| --- | --- |
-| [![Three MRI planes centered on the pink VSD mask beside a cutaway view of the heart.](docs/planner/vsd.jpg)](docs/planner/vsd.jpg) | [![The same opening outlined in pink on the reconstructed heart, with the aorta in orange.](docs/planner/heart.jpg)](docs/planner/heart.jpg) |
-
-### Comparing two patches
-
-The planner shows design 016 in gold and design 125 in green from the same angle.
-
-![Surgical Baffle Planner comparing candidate 016 in gold and 125 in green, with a cross section of 016 on the right.](docs/planner/comparison.jpg)
-
-*With design 016 selected, **Narrowest** moves the white ring to section 38 of 49. The MRI panel shows the tunnel outline at that position, where its area is 190.0 mm².*
-
-<details>
-<summary><strong>View the ranking and measurements for design 016</strong></summary>
-
-![Candidate ranking with design 016 selected, the tunnel inside the heart, and the corresponding MRI section and measurements.](docs/planner/ranking.jpg)
-
-The released viewer ranks 288 saved designs for this heart using geometry and a viscous loss estimate.
-
-</details>
-
-### Three designs in the same heart
-
-Each curve follows the tunnel’s cross-sectional area from the VSD to the aorta. The gold dot marks the narrowest point.
-
-![Study 000 with the VSD, baffle and aortic end labeled. Designs 016, 058 and 125 have minimum areas of 190.0, 227.4 and 245.3 square millimeters.](docs/plates/heart-and-patches.png)
-
-*Design 016 is 1.3 mm shorter than 125, yet its narrowest opening is about 23% smaller. The [49 measurements per tunnel](docs/sections.csv) also show where each narrowing occurs.*
 
 ## Results
 
@@ -163,7 +156,7 @@ The clinical question is whether these choices prevent obstruction as children g
 
 ## Software and reproducibility
 
-[Download the Surgical Baffle Planner](https://github.com/adamhaniali1-ctrl/intraventricular-baffle-optimization/releases/download/v1.0.0/Surgical-Baffle-Planner.html) and open the file in desktop Chrome. See the [five steps above](#how-to-use-the-planner) to compare designs 016 and 125.
+[Download the Surgical Baffle Planner](https://github.com/adamhaniali1-ctrl/intraventricular-baffle-optimization/releases/download/v1.0.0/Surgical-Baffle-Planner.html) and open the file in desktop Chrome. Follow the [illustrated walkthrough](#surgical-baffle-planner) to compare designs 016 and 125.
 
 The browser includes four prepared MRI studies with 288 saved candidates each. It ranks these using geometry and a viscous loss estimate. The public release contains reference networks without trained clinical weights. It supports research and education only.
 
