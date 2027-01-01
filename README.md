@@ -22,25 +22,25 @@ This project asks whether geometric optimization can lower pressure loss toward 
 
 ### MRI segmentation
 
-Click **Focus on VSD** to see the opening between the heart’s lower chambers from three angles. The pink outline marks the same opening on the MRI slices and the 3D cutaway. Switch to **Standard** to see where it sits in the full scan.
+This page color codes the heart’s chambers and major blood vessels on the MRI so you can locate the opening between the lower chambers. Click **Focus on VSD** to see the opening outlined in pink from three angles. Select **Standard** to return to the full scan.
 
 ![Three MRI planes centered on the pink VSD mask beside a cutaway view of the heart.](docs/planner/vsd.jpg)
 
 ### 3D heart reconstruction
 
-Click **Whole heart**, then drag to rotate the model and scroll to zoom. Find the pink outline again and look for the orange aorta above it. These are the two ends the tunnel needs to connect.
+The 3D model shows how the opening lines up with the aorta and how much room the tunnel has between them. Click **Whole heart**, then drag to rotate and scroll to zoom. Look for the pink VSD outline and the orange aorta.
 
 ![Study 000 reconstructed in 3D with the VSD outlined in pink and the aorta shown in orange.](docs/planner/heart.jpg)
 
 ### Candidate generation
 
-Select **#016**, click **Compare two designs**, then select **#125**. Choose **Oblique** to see both tunnels from the same angle. Select **A** or **B** and click **Narrowest** to move the white ring to the tightest part of that tunnel.
+This page lets you compare patch shapes inside the same heart and see where each tunnel narrows. Select **#016**, click **Compare two designs**, then select **#125**. Choose **Oblique** for a close-up. Select **A** or **B** and click **Narrowest** to mark that tunnel’s tightest point.
 
 ![The planner compares design 016 in gold and 125 in green. The MRI panel shows section 38 of 49 for design 016, with an area of 190.0 mm².](docs/planner/comparison.jpg)
 
 ### Candidate ranking
 
-Click **Close comparison** and open **Candidate ranking**. The list orders 288 saved designs by score, with lower scores first. Select a design to review its length, volume and minimum opening area. Click **Export 3D model** to save the heart with the selected tunnel.
+This page ranks 288 saved designs by how well each tunnel fits inside the right ventricle, its volume and its estimated resistance to flow. Lower scores appear first. Click **Close comparison**, open **Candidate ranking** and select a design to inspect its measurements. Click **Export 3D model** to save the heart and tunnel.
 
 ![Candidate ranking with design 016 selected, the tunnel inside the heart, and the corresponding MRI section and measurements.](docs/planner/ranking.jpg)
 
