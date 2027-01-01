@@ -44,9 +44,34 @@ BaffleGraph is a graph neural network designed to predict **aortic and pulmonary
 
 The planner excludes designs whose predicted pulmonary loss exceeds the limit, then selects the remaining design with the lowest predicted aortic loss. If none qualify, it flags the case for review. **No CFD run is needed to compare designs or select the final patch.** CFD supplies training examples and an independent reference for validation.
 
+## Surgical Baffle Planner
+
+In **Study 000**, select **Focus on VSD** to see the opening in three MRI planes. Switch to **3D heart reconstruction** and select **Whole heart** to see where the tunnel begins. The pink outline marks the same opening in both views.
+
+| MRI segmentation | 3D heart reconstruction |
+| --- | --- |
+| [![Three MRI planes centered on the pink VSD mask beside a cutaway view of the heart.](docs/planner/vsd.jpg)](docs/planner/vsd.jpg) | [![The same opening outlined in pink on the reconstructed heart, with the aorta in orange.](docs/planner/heart.jpg)](docs/planner/heart.jpg) |
+
+### Comparing two patches
+
+Select **Compare two designs** and switch to **Oblique**. Both views keep the same anatomy and camera angle. The gold patch on the left curves differently from the green patch on the right.
+
+![Surgical Baffle Planner comparing candidate 016 in gold and 125 in green, with a cross section of 016 on the right.](docs/planner/comparison.jpg)
+
+*With design 016 selected, **Narrowest** moves the white ring to section 38 of 49. The MRI panel shows the tunnel outline at that position, where its area is 190.0 mm².*
+
+<details>
+<summary><strong>View the ranking and measurements for design 016</strong></summary>
+
+![Candidate ranking with design 016 selected, the tunnel inside the heart, and the corresponding MRI section and measurements.](docs/planner/ranking.jpg)
+
+The released viewer ranks 288 saved designs for this heart using geometry and a viscous loss estimate. Select a design to inspect its measurements or export the 3D model. [Follow the walkthrough](planner/README.md) to reproduce these views.
+
+</details>
+
 ### Three designs in the same heart
 
-The Surgical Baffle Planner keeps the anatomy fixed while the user changes the patch. In the public example below, each curve follows the tunnel’s cross-sectional area from the VSD to the aorta. The gold dot marks the narrowest point.
+Each curve follows the tunnel’s cross-sectional area from the VSD to the aorta. The gold dot marks the narrowest point.
 
 ![Study 000 with the VSD, baffle and aortic end labeled. Designs 016, 058 and 125 have minimum areas of 190.0, 227.4 and 245.3 square millimeters.](docs/plates/heart-and-patches.png)
 
