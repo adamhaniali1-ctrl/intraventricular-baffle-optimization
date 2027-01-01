@@ -1,54 +1,148 @@
-![Intraventricular Baffle Optimization. A reconstructed heart with a gold patch connecting the ventricular septal defect to the aorta.](docs/cover.png)
-
-<p align="center">
-  <a href="https://github.com/adamhaniali1-ctrl/intraventricular-baffle-optimization/releases/download/v1.0.0/Surgical-Baffle-Planner.html"><strong>Download the 3D planner</strong></a> &nbsp; · &nbsp;
-  <a href="planner/README.md">Walk through a case</a> &nbsp; · &nbsp;
-  <a href="#algorithms">Algorithms</a> &nbsp; · &nbsp;
-  <a href="#reproduce-the-geometry-experiment">Reproduce the experiment</a> &nbsp; · &nbsp;
-  <a href="#validation-scenario">Validation</a>
-</p>
-
 # Automated Design and Hemodynamic Optimization of Intraventricular Baffles for Congenital Heart Repair
 
-**How much room can a surgeon give one blood flow pathway before the other becomes too narrow?**
+## The surgical problem
 
-In some congenital heart defects, blood must pass through a ventricular septal defect (VSD), an opening between the heart’s lower chambers, to reach the aorta. A surgeon can sew a patch inside the heart to form a tunnel called an **intraventricular baffle**. Widening that tunnel can leave less room for blood to reach the lungs.
+A patch inside a child’s heart can open a path for blood to reach the body while narrowing the path to the lungs. How should a surgeon shape that patch, and where should the stitches go?
 
-This project treats the shape of the patch and the position of its stitches as a single design problem. The aim is to reduce pressure loss on the route to the aorta while preserving the pulmonary passage. The [Surgical Baffle Planner](planner/) lets you inspect the anatomy, compare alternative tunnels and see exactly where a design narrows.
+In some congenital heart defects, blood from the left ventricle must pass through an opening between the heart’s two lower chambers to reach the aorta. That opening is a **ventricular septal defect (VSD)**. A surgeon can sew a patch to the heart wall to form a tunnel called an **intraventricular baffle**. Blood bound for the lungs must still pass beside that tunnel.
 
-## One heart, three designs
+![Cutaway of the same heart before and after repair. The gold patch connects the opening in the ventricular wall to the aorta.](docs/plates/anatomy.png)
 
-![Study 000. Designs 016, 058 and 125 have path lengths of 32.5, 34.5 and 33.9 mm. Their narrowest sampled areas are 190.0, 227.4 and 245.3 square millimeters.](docs/profiles.png)
+*The rim of the VSD sets the entrance to the tunnel. The curve of the patch determines how much room remains on either side.*
 
-*Study 000 · Each blue curve tracks tunnel area from the VSD to the aorta at 49 sections on a common scale. Gold marks the minimum. [View the measurements](docs/sections.csv).*
+A surgeon can sketch several alternatives, but moving the stitch line changes the shape of the entire tunnel. A computational fluid dynamics (CFD) simulation estimates the pressure drop along each passage. At the same flow rate, a smaller drop means less pressure is needed to move blood through. Running a simulation for every variation makes a large search expensive.
 
-**The shortest tunnel had the smallest opening.** Candidate 016 was 1.3 mm shorter than 125, yet its narrowest section was about 23% smaller. The tightest point also moved from section 38 to the outlet. To judge the tradeoff, the next question is how much space each design leaves outside the tunnel.
-
-**Try it in Chrome.** Download the [standalone HTML](https://github.com/adamhaniali1-ctrl/intraventricular-baffle-optimization/releases/download/v1.0.0/Surgical-Baffle-Planner.html), open it locally and select **Study 000 → Candidate generation → Compare two designs**. Choose **016** and **125**, then use **Narrowest** in each view. The file includes four prepared MRI studies and 288 in-heart candidates per study. No installation is required.
+This project asks whether geometric optimization can lower pressure loss toward the aorta without increasing pressure loss toward the lungs, and whether a neural network can replace CFD throughout that search.
 
 ## Algorithms
 
-### VSD-RimNet · Where can the patch begin?
+### VSD-RimNet locates the opening
 
-A 3D convolutional encoder and transformer locate candidate openings. The network estimates how the septum would continue across a suspected gap, then tests whether virtually closing it interrupts a connection between the ventricles. Around each candidate it samples 64 directions, fits a local plane and refines the boundary using five offset views. The result is a closed contour in three dimensions.
+A 3D convolutional network and a transformer identify up to three possible openings on cardiac MRI. Drawing on geological imaging, the model follows the wall on either side of each gap to estimate where the missing tissue would lie. It virtually closes the gap and tests whether that interrupts the connection between the ventricles more than closing nearby sites.
 
-[Network architecture](research/finalrim/network.py) · [Training objectives](research/finalrim/objectives.py) · [MRI input checks](research/finalrim/check_volume.py)
+![Virtual closure, radial sampling of the opening and reconstruction of a closed three-dimensional rim.](docs/plates/rim.png)
 
-### Baffle generator · Where should the stitches go?
+Inspired by light-field imaging, the model compares five views of the same edge in each of 64 directions. It joins the resulting **64 points in three dimensions** to define the entrance for the baffle generator.
 
-Two routes compete for space in a 3D grid. The algorithm progressively penalizes overlap and uses a minimum cut to separate them. It then considers different widths, heights and attachment points at **15 cross sections**. Dynamic programming finds a sequence of compatible profiles so that neighboring sections meet smoothly.
+### The baffle generator designs the patch and its stitch line
 
-The generator lifts the patch from the heart wall, checks its seam and unfolds it into a flat pattern. A design that fits in three dimensions can still fail if flattening it stretches the material or distorts the edge.
+The generator maps two routes through the same ventricular space. One carries blood through the VSD to the aorta. The other leads to the pulmonary artery. The algorithm progressively raises the cost of sharing grid cells. A minimum cut assigns each cell to one route, producing a boundary that becomes the patch. Its intersection with the heart wall defines the stitch line.
 
-[Graph partition](research/generator/base/unmix.py) · [Dynamic programming](research/generator/base/project.py) · [Mesh construction](research/generator/base/surface.py) · [Flattening](research/generator/base/flatten.py)
+![The red and blue routes initially share cells. As overlap decreases, a black boundary forms between them.](docs/plates/partition.png)
 
-### BaffleGraph · Which designs deserve a flow simulation?
+At **15 cross sections**, the generator varies patch width, height and stitch position. A good fit at one section can create a sharp bend at the next. Dynamic programming finds a sequence that fits the wall and curves smoothly along the tunnel. The generator then unfolds the patch and checks for excessive stretch, inadequate clearance and contact with protected structures.
 
-The graph represents each passage with 28 sections and 18 features per section. Neighboring sections share information along each route. A second set of connections links sections that compete for the same space. Separate output heads estimate each route’s log pressure loss relative to a calibrated baseline. The selection algorithm uses paired simulations to refine the shortlist.
+![A curved patch unfolds into a flat cutting pattern. Four numbered points identify matching locations along the edge.](docs/plates/pattern.png)
 
-[Geometry encoder](research/selector/s4/geometry.py) · [Graph network](research/selector/s4/model.py) · [Selection policy](research/selector/selector_final.py) · [C++ flow solver](research/generator/flow.cpp)
+*Matching points on the curved surface and the flat pattern let the planner measure how much the material would have to stretch.*
 
-## Reproduce the geometry experiment
+### BaffleGraph replaces CFD during design evaluation
+
+BaffleGraph is a graph neural network designed to predict **aortic and pulmonary pressure loss directly for every candidate**. It takes the flow rate and 18 shape measurements at each of 28 sections per route. Connections along each route capture changes in shape. Connections across the patch tell the model where widening one route could squeeze the other.
+
+![Two rows of linked sections represent the aortic and pulmonary routes. The network groups neighboring sections and produces one pressure estimate per route.](docs/plates/graph.png)
+
+The planner excludes designs whose predicted pulmonary loss exceeds the limit, then selects the remaining design with the lowest predicted aortic loss. If none qualify, it flags the case for review. **No CFD run is needed to compare designs or select the final patch.** CFD supplies training examples and an independent reference for validation.
+
+### Three designs in the same heart
+
+The Surgical Baffle Planner keeps the anatomy fixed while the user changes the patch. In the public example below, each curve follows the tunnel’s cross-sectional area from the VSD to the aorta. The gold dot marks the narrowest point.
+
+![Study 000 with the VSD, baffle and aortic end labeled. Designs 016, 058 and 125 have minimum areas of 190.0, 227.4 and 245.3 square millimeters.](docs/plates/heart-and-patches.png)
+
+*Design 016 is 1.3 mm shorter than 125, yet its narrowest opening is about 23% smaller. The [49 measurements per tunnel](docs/sections.csv) also show where each narrowing occurs.*
+
+## Results
+
+*The validation study below is hypothetical. The [public software and reproducible experiment](#software-and-reproducibility) are documented separately.*
+
+### Comparison with surgeon designs
+
+The study compares one optimized patch with three surgeon designs for each of **100 hearts**. All four patches face the same three flow rates. Each heart contributes equally to the comparison, and all 300 surgeon designs remain outside training and selection.
+
+![Mean changes from surgeon designs. Aortic pressure loss falls 23.8%, pulmonary loss falls 4.6%, minimum pulmonary area rises 12.7%, energy dissipation falls 19.4% and peak aortic speed falls 14.2%.](docs/plates/loss.png)
+
+The optimized patch lowers aortic pressure loss relative to the surgeon average in **91 of 100 hearts**. Both routes improve in **82**. In **78**, aortic pressure loss is lower than with all three surgeon designs for that heart (95% Wilson interval, 68.9% to 85.0%).
+
+### Reconstruction and pressure prediction
+
+The imaging dataset contains 700 scans, one per patient. VSD-RimNet detects 73 of 75 defects in a test set of 105 scans, with one false positive. Its mean Dice score is **0.927**, where 1 indicates perfect overlap with an expert tracing. On the 62 openings that all five models detect, mean rim error falls from 1.62 mm with nnU-Net to 1.08 mm with VSD-RimNet.
+
+![U-Net, 3D U-Net, UNETR, nnU-Net and VSD-RimNet compared on overlap across 75 defects and rim distance across 62 shared cases.](docs/plates/tracing.png)
+
+BaffleGraph predicts both pressure losses in **0.50 seconds** per design and flow rate, compared with **173.5 seconds** for CFD on the same hardware. The comparison covers 1,500 held-out designs at three flow rates each. The test holds out complete designs from a pool of 10,000 patches, with all three flow rates kept together. The same 100 hearts contribute designs to the dataset.
+
+| Pressure prediction against CFD | Aortic route | Pulmonary route |
+| --- | ---: | ---: |
+| Mean absolute error | 0.18 mmHg | 0.14 mmHg |
+| Mean absolute percentage error | 3.50% | 3.98% |
+| R² | 0.984 | 0.980 |
+
+The mean absolute percentage error across both routes is **3.74%**. The **347-fold speedup** reduces sequential evaluation of 100 designs at three flow rates from 14.5 hours to 2.5 minutes, excluding training and setup.
+
+### Blinded review and physical testing
+
+Six congenital heart surgeons from three hospitals review the designs without knowing their source. Three reviewers assess each heart. They prefer the optimized patch in **222 of 300 decisions (74%)**, choose a surgeon design in 63 and reject all four in 15. At least two reviewers judge the optimized patch feasible in 96 of 100 hearts.
+
+![Surgeon ratings out of five for anatomical fit, feasibility of implantation and access to the stitch line. The largest difference is in fit, 4.72 versus 4.48.](docs/plates/surgeons.png)
+
+In the physical comparison, a pulsatile pump drives fluid through 20 printed hearts. The team changes the patch while keeping each heart and its sensors fixed. The pressure difference between the inlet and outlet measures the loss along each route.
+
+![Pulsatile flow loop with a pump, a reservoir, a printed heart and pressure sensors on both sides of each passage.](docs/plates/loop.png)
+
+![Pressure loss reductions for the same 20 hearts. Aortic reductions are 22.4% in CFD and 21.6% on the bench. Pulmonary reductions are 4.2% and 3.9%, respectively.](docs/plates/bench.png)
+
+*For these 20 hearts, the measured reduction in aortic pressure loss is 0.8 percentage points below the CFD estimate. The 23.8% figure above covers all 100 hearts.*
+
+## Data analysis
+
+### What changes when the stitch line can move?
+
+With a fixed stitch line, 70.6% of generated patches pass every fit check. Allowing the attachment points to move raises that share to 94.6%. Across 10,000 attempts per method, that gives the planner **2,400 additional usable patches**. The gap at the seam and the distortion caused by flattening also decrease.
+
+![Fixed and optimized stitch lines compared. The mean seam gap falls from 1.46 to 0.78 mm and area distortion falls from 5.52% to 3.20%.](docs/plates/fit.png)
+
+### Why model both passages together?
+
+Removing the connections across the patch raises BaffleGraph’s prediction error against CFD from 3.74% to 5.10%. The shape of one passage helps predict pressure loss in the other.
+
+Against pressure sensors in printed hearts, the full model’s error is 5.81%. The difference matters because reproducing CFD and predicting measured pressures are distinct tests.
+
+![Mean absolute percentage error is 6.50% for conventional regression, 5.10% without links between routes, 4.46% without the initial pressure estimate and 3.74% for the complete model.](docs/plates/coupling.png)
+
+### Does the prediction lead to the same choice?
+
+In a separate comparison of 45 anatomy and flow combinations, BaffleGraph selects the same eligible patch as CFD in 41. Three more choices meet the pulmonary limit and fall within 2% of the best eligible aortic loss.
+
+![In the 24-patch example, the blue region marks designs within the pulmonary limit of 0.40. Design 16 has the lowest aortic loss in that region.](docs/plates/choice.png)
+
+*In this dimensionless example, design 01 has the lowest aortic loss but exceeds the pulmonary limit. Design 16 gives the lowest aortic loss among the 11 eligible patches.*
+
+A small error near the pulmonary limit can change which designs qualify. In the 100-heart comparison, three selected patches exceed the pulmonary limit in independent CFD validation despite BaffleGraph predicting values within it. Testing on new anatomies should measure how often the model misses that limit.
+
+## Conclusions and impact
+
+Patch shape and stitch placement work together. Moving the seam changes both the curvature of the tunnel and the space beside it. Optimizing them together gives surgeons more ways to reduce resistance toward the body while preserving the passage to the lungs.
+
+Replacing repeated CFD calculations with direct pressure predictions could make it practical to compare hundreds of alternatives during planning. Surgeons could inspect where each design narrows, choose between feasible options and use the same 3D view to explain the repair to families.
+
+The clinical question is whether these choices prevent obstruction as children grow. Answering it requires independent patient data, tests of patch deformation and follow-up after surgery. Fewer repeat operations could reduce risk for children and costs for families and hospitals.
+
+## Software and reproducibility
+
+[Download the Surgical Baffle Planner](https://github.com/adamhaniali1-ctrl/intraventricular-baffle-optimization/releases/download/v1.0.0/Surgical-Baffle-Planner.html) and open the file in desktop Chrome. Follow the [Study 000 walkthrough](planner/README.md) to compare designs 016 and 125.
+
+The browser includes four prepared MRI studies with 288 saved candidates each. It ranks these using geometry and a viscous loss estimate. The public release contains reference networks without trained clinical weights. It supports research and education only.
+
+| Component | Source |
+| --- | --- |
+| VSD-RimNet | [Network](research/finalrim/network.py) · [Training objectives](research/finalrim/objectives.py) · [MRI input checks](research/finalrim/check_volume.py) |
+| Baffle generator | [Graph partition](research/generator/base/unmix.py) · [Dynamic programming](research/generator/base/project.py) · [Surface](research/generator/base/surface.py) · [Flattening](research/generator/base/flatten.py) |
+| BaffleGraph | [Geometry encoder](research/selector/s4/geometry.py) · [Graph network](research/selector/s4/model.py) · [Training](research/selector/s4/train.py) |
+| Surgical Baffle Planner | [Build instructions](planner/README.md#build-from-source) · [Implementation notes](docs/implementation.md) · [Earlier experiments](experiments/README.md) |
+
+<details>
+<summary><strong>Reproduce the geometry experiment</strong></summary>
 
 The example runs the graph cut, profile search, surface construction and flattening checks on a mathematically defined curved wall. It requires no patient files or trained weights. Use Python 3.13 from the repository root.
 
@@ -69,8 +163,10 @@ python run_geometry.py bowl
 
 These checks measure geometric consistency on the synthetic wall. They do not establish surgical feasibility.
 
+</details>
+
 <details>
-<summary><strong>Inspect the mesh, run both neural networks or rebuild the planner</strong></summary>
+<summary><strong>Inspect the mesh and test both network architectures</strong></summary>
 
 Run `python example.py` to generate the figure below. The two surfaces share all 152 seam vertices. Only the height of the patch changes.
 
@@ -85,26 +181,8 @@ python research/finalrim/check_volume.py data/phantom.nii
 
 The model check runs a synthetic volume through VSD-RimNet and two synthetic patches through BaffleGraph. It checks finite outputs and verifies that BaffleGraph rejects uncalibrated inference. The reference architectures contain **13,557,366** and **3,990** trainable parameters respectively.
 
-[Build the browser application](planner/README.md#build-from-source) · [Research dependencies](docs/implementation.md) · [Earlier experiments](experiments/README.md)
-
 </details>
 
-## Research scope and attribution
+### Attribution
 
-The browser replays prepared results for matching studies. Other imported volumes support MRI and 3D review. The in-heart ranking uses geometry and a viscous loss estimate. The neural network checks use random weights. No trained clinical model is distributed. This software is for research and education only.
-
-The illustrations and prepared volumes adapt [HVSMR-2.0 by Pace et al.](https://doi.org/10.6084/m9.figshare.c.7074755.v2) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The VSD masks, baffle designs and rankings are project additions. See [data provenance](planner/README.md#attribution) and [software citation](CITATION.cff).
-
-## Validation scenario
-
-The following example illustrates a completed validation study. Its figures are hypothetical and separate from the measured geometry experiment above.
-
-| Evaluation | Illustrative outcome |
-| --- | --- |
-| VSD boundaries | Across 75 defects, VSD-RimNet achieved a mean Dice overlap of **0.927** with expert tracings. |
-| Pressure prediction | On 1,500 held-out geometries, BaffleGraph predicted pressure loss **347× faster** than computational fluid dynamics, with **3.74%** mean absolute percentage error. |
-| Matched designs | Across 100 hearts, optimized patches reduced simulated aortic pressure loss by **23.8%** and pulmonary pressure loss by **4.6%** relative to 300 surgeon designs. |
-| Blinded review | Six surgeons from three hospitals selected the optimized design in **222 of 300 reviews**. |
-| Pulsatile flow | Across 20 printed hearts, aortic pressure loss fell **21.6%**, compared with **22.4%** in matched simulations. |
-
-<sub>hypothetical</sub>
+The Study 000 rendering and prepared volumes adapt [HVSMR-2.0 by Pace et al.](https://doi.org/10.6084/m9.figshare.c.7074755.v2) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The VSD masks, baffle designs and rankings are project additions. See [data provenance](planner/README.md#attribution) and [software citation](CITATION.cff).

@@ -4,8 +4,14 @@
 
 1. The MRI worker estimates a contour around the ventricular septal defect. The earlier trained network and the proposed network in [finalrim](../research/finalrim/) are distinct. The proposed network has only undergone software checks.
 2. A fixed wall supports different candidate patches. A boundary check rejects disconnected seams or inconsistent orientation. The [synthetic example](../example.py) exercises this geometry in isolation.
-3. The generator evaluates local flow on a discretized domain. The [C++ kernel](../research/generator/flow.cpp) implements a lattice Boltzmann calculation. The quantities used to rank candidates are in nominal simulation units.
-4. The selector prioritizes candidates for additional numerical tests. Trained model estimates, simulation results and independently observed outcomes have different meanings. The selector has no clinical validation.
+3. [BaffleGraph](../research/selector/s4/model.py) is the pressure surrogate. The research design uses it in place of CFD for every pressure evaluation. It estimates losses along both routes for each patch at the specified flow rate. CFD supplies training data and an independent reference for validation.
+4. The planner uses the predicted pulmonary loss to check eligibility, then minimizes predicted aortic loss among the eligible patches. If none qualify, the case goes to review. No simulation is required for final selection.
+
+## Which code runs where?
+
+The [reference network](../research/selector/s4/model.py) uses one output head per passage. It needs fitted calibration coefficients and weights for meaningful predictions. [The software check](../check_models.py) tests the tensor operations with synthetic inputs. The public browser uses saved study geometry and a separate scoring rule described in the [planner guide](../planner/README.md).
+
+The [earlier selection experiment](../research/selector/selector_final.py) studied a different question about search under a limited simulation budget. Its selector calls a [lattice Boltzmann solver](../research/generator/flow.cpp) for paired tests on a local chamber in nominal units. The [experimental interface](../frontend/search.html) reports those tests. That policy is separate from BaffleGraph's two pressure predictions.
 
 ## Working with the source
 

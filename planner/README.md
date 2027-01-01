@@ -2,12 +2,14 @@
 
 [Download the offline planner](https://github.com/adamhaniali1-ctrl/intraventricular-baffle-optimization/releases/download/v1.0.0/Surgical-Baffle-Planner.html) and open the downloaded HTML in desktop Chrome with WebGL 2 enabled. No server or sign-in is required. The prepared study data travel with the file.
 
-## Reproduce the three designs in the README
+## Compare three designs in Study 000
 
 1. Select **Study 000**. Under **MRI segmentation**, use **Focus on VSD** to see the opening face on. Switch back to **Standard** to locate the same region in the coronal slice.
 2. Select **Candidate generation → In heart**. Enter `016` in the search field. Select **Compare two designs**, choose the other slot and find `058` or `125`.
 3. Use **Scan** to move along the tunnel. **Narrowest** jumps to the sampled section with the smallest area. **Inspect on MRI** overlays the candidate on the image.
 4. **Export 3D model** saves a GLB containing translucent red anatomy and individually named tunnel components. OBJ and STL exports are for geometric inspection. The 1 mm display thickness is an illustration.
+
+The [research design](../README.md#algorithms) uses BaffleGraph to predict pressure losses in place of CFD. This offline viewer does not run a trained BaffleGraph model.
 
 The 288 in-heart candidates in each study are saved geometry. The ranking combines the fraction of samples outside the right ventricular mask (50%), an estimated viscous loss term (25%) and volume (25%). Each term is scaled within that study. A score cannot be compared across studies. **Local model** displays a distinct chamber experiment with its own IDs and units.
 
