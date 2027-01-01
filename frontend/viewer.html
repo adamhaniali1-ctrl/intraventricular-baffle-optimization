@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><title>Baffle Planner · Surgical planning</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/workspace.css"><link rel="stylesheet" href="/projects.css"><link rel="stylesheet" href="/viewer.css">
+<link rel="stylesheet" href="/stage4.css"><link rel="stylesheet" href="/flow5.css"><link rel="stylesheet" href="/plan6.css"><link rel="stylesheet" href="/visual65.css"><link rel="stylesheet" href="/examples.css"></head><body>
+<div id="app">
+<header><div class="brand"><img src="/mark.svg" width="28" height="28" alt=""><a href="/" style="color:inherit;text-decoration:none" title="Return to Slicer workspace">← Slicer workspace</a></div>
+<nav class="stageTabs" aria-label="Workspace">
+<button id="openExamples">3D examples</button><button id="mpr" class="active">MRI &amp; segmentation</button>
+<button id="anatomy">3D anatomy</button>
+<button id="tunnels" disabled>Tunnel candidates</button><button id="analysisTab5" disabled>Flow &amp; optimization</button><button id="planTab6" disabled>Final plan</button><button id="demo">Flow demo ↗</button>
+</nav><div class="utils"><span class="synth">Research only</span><button id="about">Study details</button></div></header>
+<div class="tools"><div class="case"><button id="cases" title="Choose MRI study">Studies</button><button id="dock" title="Show or hide inspector" aria-label="Inspector"></button></div>
+<div id="modes"></div><div id="viewTools" hidden>
+<div id="materials45" role="group" aria-label="Surface rendering">
+<button id="volume45" title="Direct volume rendering of the scan">Volume</button><button id="tissue45" title="Shaded tissue illustration">Tissue</button>
+<button id="labels45" title="Original segmentation surfaces">Labels</button>
+<button id="planning45" title="Transparent anatomy with the candidate patch">Planning</button>
+</div><button id="reveal45" hidden>Cutaway</button><button id="spinL" title="Rotate left">↶ Rotate</button><button id="spinR" title="Rotate right">↷ Rotate</button><button id="smaller" title="Zoom out">−</button><button id="bigger" title="Zoom in">+</button></div><i class="sep"></i><button id="fit" title="Fit and recenter all views (F)">Fit</button>
+<button id="hairs" class="on">Crosshairs</button><button id="overlay" class="on">Labels</button><div id="routeBar" hidden><button id="detail3">Zoom to patch</button><button id="compare3">Compare A / B</button><button id="open4" class="on">Editor</button><button id="why3">Placement details</button></div><div class="spacer"></div><button id="import">Import MRI…</button></div>
+<main>
+<aside><div class="railbody">
+<div id="study46">
+<button id="extraCT65">High-resolution CT &nbsp; →</button><button id="swap46" title="Switch between a CT reference and the last DORV MRI"></button>
+<span id="case46"></span></div>
+<details id="transfer46" open hidden><summary>Volume rendering</summary><div class="section">
+<label id="engineWrap65">Renderer<select id="engine65" aria-label="Volume renderer"><option value="studio">Studio</option><option value="vtk">VTK.js</option><option value="classic">Stage 6</option></select></label>
+<div id="vtkHint65" hidden>Experimental · anatomy view only</div>
+<label id="shade65" class="check" hidden><input type="checkbox" id="ao65">Ambient occlusion</label>
+<button class="control" id="bench65">Compare renderers</button>
+<label id="targetWrap65">Isolate anatomy<select id="target65" aria-label="Isolate volume anatomy"></select></label>
+<select id="look46" aria-label="Rendering preset"><option value="standard">Cardiac</option><option value="contrast">High signal</option><option value="soft">Soft tissue</option><option value="custom" disabled>Custom</option></select>
+<label class="row" for="level46">Threshold <output id="levelValue46"></output></label><input type="range" id="level46" min="5" max="88" step=".5">
+<label class="row" for="density46">Density <output id="densityValue46"></output></label><input type="range" id="density46" min="5" max="160">
+<label class="row" for="light46">Exposure <output id="lightValue46"></output></label><input type="range" id="light46" min="40" max="175">
+<label class="check" id="isolateRow"><input id="isolate46" type="checkbox">Focus on heart</label>
+<label class="check"><input id="mono46" type="checkbox">Grayscale</label>
+</div></details>
+<div id="patchBrowser" hidden>
+<div id="case7" hidden><strong>034 &nbsp; / &nbsp; Severe DORV + VSD</strong><span>Superior–inferior ventricles · prior Glenn</span><small>MRI anatomy · simulated baffles</small></div>
+<div class="pickhead">Candidates <span id="total3"></span></div>
+<div class="section">
+ <div class="twocol"><label>Design A<select id="select0"></select></label><label id="bControl" hidden>Design B<select id="select1"></select></label></div>
+ <div id="views7"><button id="overlay7" aria-pressed="false">Overlay A + B</button><button id="pair7" title="Overlay the first two designs from the diversity search">Distinct pair</button></div>
+ <div id="context7" hidden><label class="check"><input type="checkbox" id="contacts7">Trace nearby openings</label><div id="key7" hidden><span>RA to RV</span><span>RV to pulmonary artery</span><small>Approximate MRI label contacts · overlay</small></div></div>
+ <div class="find4"><input id="find4" type="search" placeholder="Find ID" aria-label="Find candidate ID"><button id="stars4" title="Only bookmarked designs" aria-label="Show bookmarks">☆ 0</button></div>
+ <div class="find4"><select id="filter4" aria-label="Filter designs"><option value="all">All designs</option><option value="pick">Featured</option><option value="edit">Edited</option><option value="flag">Flagged</option><option value="clear">No flags</option></select><select id="sort4" aria-label="Sort designs"><option value="featured">Featured first</option><option value="id">ID ↑</option><option value="bad">Flags ↑</option><option value="-bad">Flags ↓</option><option value="area">Area ↑</option><option value="-area">Area ↓</option><option value="width">Width ↑</option><option value="-width">Width ↓</option></select></div>
+ <div class="cols4"><span></span><span>ID</span><span>mm²</span><span>mm</span><span>Flags</span></div>
+ <div id="results4"></div>
+ <div id="legend4">Patch area · Peak width · Outside samples</div>
+ <label id="planWallRow" class="check" hidden><input type="checkbox" id="planWall45" checked>Estimated ventricular wall</label>
+ <label class="row">Heart opacity <output id="contextValue">30%</output></label>
+ <input type="range" id="context3" aria-label="Heart opacity" min="0" max="100" value="30">
+ <label class="check"><input type="checkbox" id="guide3">Show route centerline</label>
+ <label class="check"><input type="checkbox" id="through3" checked>Show patch through anatomy</label>
+ <label class="check"><input type="checkbox" id="ring4" checked>Show section on patch</label>
+</div>
+</div>
+ <details id="surfaceTools" open hidden><summary>Surface display</summary>
+ <div class="section"><label id="wallRow" class="check"><input type="checkbox" id="wall45" checked>Estimated ventricular wall</label>
+ <div class="source45" id="source45"></div><label class="row">Opacity <output id="anatomyValue">100%</output></label><input type="range" id="anatomyAlpha" min="0" max="100" aria-label="Anatomy opacity" value="100"></div></details>
+<details open><summary>Study</summary><div class="section" id="info"></div></details>
+<details open id="layers"><summary>Structures <span class="spacer"></span><span id="count"></span></summary>
+<div class="section"><div id="list"></div>
+<div class="twocol"><button class="control" id="showAll">Show all</button><button id="hideAll" class="control">Hide all</button></div>
+<label class="range"><span class="row">Mask opacity <output id="alphaRead"></output></span><input type="range" min="5" max="90" id="alpha"></label>
+</div></details>
+<details id="levels" open><summary>Image contrast</summary><div class="section">
+<div class="twocol"><label>Window<input id="width" type="number" min="0.001" step="any"></label><label>Level<input id="level" type="number" step="any"></label></div>
+<button id="auto" class="control">Reset contrast</button>
+</div></details>
+<details open id="section"><summary>3D section</summary><div class="section">
+<select id="cut" aria-label="Clipping plane"><option value="-1">No clipping</option><option value="2">Axial</option><option value="1">Coronal</option><option value="0">Sagittal</option></select>
+<label id="depthBox" class="range"><span class="row">Slice <output id="depthRead"></output></span><input type="range" min="1" id="depth"></label>
+<label class="check"><input id="reverse" type="checkbox">Reverse cut</label><label id="slabRow65" hidden>Visible thickness<select id="slab65"><option value="0">Keep full side</option><option value="3">3 mm slab</option><option value="8">8 mm slab</option><option value="15">15 mm slab</option><option value="30">30 mm slab</option></select></label>
+</div></details>
+</div><div class="railfoot"><button class="primary block" id="toggleView">Inspect 3D anatomy</button></div></aside>
+<section class="workspace" id="grid">
+<section class="pane" id="model"><canvas aria-label="Rotatable 3D heart"></canvas><canvas id="vtk65" aria-label="VTK.js interactive volume" hidden></canvas>
+<div class="viewName"><b id="volTitle">3D anatomy</b><span class="spacer"></span><select id="angle" aria-label="Camera view"><option value="free">Oblique</option><option value="front">Anterior</option><option value="back">Posterior</option><option value="left">Left</option><option value="right">Right</option><option value="top">Superior</option></select><button id="enlarge" title="Maximize 3D anatomy"></button></div>
+<div id="aperture45" hidden><label for="size45">Cut radius</label><input id="size45" type="range" min="20" max="125" value="78" aria-label="Cutaway radius"><output id="mm45"></output></div>
+<div id="delta7" hidden></div><div id="caption0" class="designName" hidden></div><div id="modelInfo"></div>
+<div class="viewFoot"><span id="modelStat">Building surfaces…</span><button id="resetCam">Reset view</button></div></section>
+<section id="comparison" hidden><canvas aria-label="Second 3D tunnel"></canvas><div id="caption1" class="designName"></div><span>Linked rotation &amp; zoom</span></section>
+</section><div id="editor4" hidden>
+ <div class="editHead"><strong>Patch editor</strong><div id="editTabs"><button id="edit0">A</button><button id="edit1">B</button></div><button id="restore4">Reset</button></div>
+ <div id="sliders4"></div>
+ <div class="editHead"><b>Cross section</b><output id="stationLabel"></output></div>
+ <div id="sliceWrap"><canvas id="oblique" width="480" height="248" aria-label="Oblique MRI at selected patch section"></canvas></div>
+ <div class="measure4">
+  <div id="trace4"><canvas width="610" height="28" id="map4"></canvas><input type="range" min="0" max="60" step="1" value="30" id="station4" aria-label="Position along patch"></div>
+  <div class="edgeLabels"><span>VSD proxy</span><span>Aortic proxy</span></div>
+  <div id="local4"></div>
+ <div id="space7"><div><span>RV section outside arch</span><b id="free7"></b></div><div class="bar7"><i></i></div><small id="inside7"></small></div>
+ </div>
+ <div class="editHead"><b>RV mask check</b><button id="jump4">Next flag →</button></div>
+ <div class="flags4"><div id="check4"></div><button class="control" id="before4">Compare A with original</button>
+ <label class="check"><input id="red4" type="checkbox" checked>Highlight outside samples</label>
+ <small>Middle 80% only. A flag indicates a mask mismatch. Tissue contact is unknown.</small></div>
+</div>
+</main>
+<section id="analysis5" hidden aria-label="Flow and optimization">
+ <div id="bar5">
+  <button id="study5"></button>
+  <div class="tab5"><button id="speed5">Velocity</button><button id="pressure5">Pressure</button></div>
+  <button id="compare5">Compare A / B</button>
+  <button id="pause5">Pause</button>
+  <label class="q5">Inflow <input id="in5" type="range" min="2" max="40" value="15" aria-label="Assumed inflow"><output id="flowRate5">15 mL/s</output></label>
+  <span class="spacer"></span>
+  <button id="method5">Model assumptions</button>
+ </div>
+ <div id="desk5">
+  <div class="rail5">
+   <div class="head5">Ranking <output id="count5"></output></div>
+   <div class="opts5">
+    <div class="bw5"><span>Less loss</span><span>Less volume</span></div>
+    <input id="weight5" type="range" min="0" max="100" value="50" aria-label="Weight for smaller volume">
+    <div id="priority5"></div>
+    <div class="filter5"><input type="search" placeholder="Find ID" aria-label="Find tunnel ID" id="query5"><select id="filter5" aria-label="Rank filter"><option value="">All designs</option><option value="front">Pareto only</option><option value="stars">Bookmarked</option><option value="edited">Edited</option></select></div>
+    <label><input type="checkbox" id="clean5">Zero RV mask flags only</label>
+   </div>
+   <div class="list5 hdr5"><span>Rank</span><span>ID</span><span>mmHg</span><span>mL</span><span>Flags</span></div>
+   <div id="rows5"></div>
+   <div class="help5"><span class="mint5">◆</span> Pareto frontier &nbsp; · &nbsp; * Edited</div>
+  </div>
+  <div id="mid5">
+   <div id="scene5">
+    <div id="viewport5"></div>
+    <div id="scale5"></div>
+    <button id="home5" title="Reset rotation and magnification">Reset view</button>
+   </div>
+   <div id="graphs5">
+    <div><div class="head5">Loss vs. volume <span id="front5" class="mint5"></span></div><div id="pareto5" class="graph5"></div></div>
+    <div><div class="head5" id="profTitle5"></div><div id="profile5" class="graph5"></div></div>
+   </div>
+  </div>
+  <div id="right5">
+   <div class="head5">Design details <button id="star5" aria-label="Bookmark selected design"></button></div>
+   <div id="choose5" class="tab5"></div>
+   <div id="metrics5"></div>
+   <div class="head5">Cross section <output id="at5"></output></div>
+   <canvas id="section5" aria-label="Section heatmap"></canvas>
+   <div class="adjust5"><input id="station5" type="range" min="0" max="60" value="30" aria-label="Flow section">
+   <div id="sectionStats5"></div></div>
+   <button id="make6" class="primary">Review selected plan →</button><div id="links5">
+    <button id="editor5">Inspect in heart</button><button id="export5">Export CSV</button>
+   </div>
+  </div>
+ </div>
+ <div id="note5"><strong>Reduced-order simulation</strong><span>Assumed flat base · steady flow · research only</span><span id="msg5"></span></div>
+</section>
+<section id="plan6" hidden aria-label="Final plan">
+ <div id="toolbar6">
+  <button id="study6"></button>
+  <div id="source6"></div>
+  <button id="saved6">View saved plan</button>
+  <span class="spacer"></span>
+  <span id="status6"></span>
+  <button id="save6" class="primary">Save plan</button>
+ </div>
+ <div id="desk6">
+  <div class="rail6">
+   <div class="head6">Plan summary <button id="back6">Compare ↗</button></div>
+   <div id="summary6"></div>
+   <div class="head6">Tunnel geometry</div>
+   <div id="dims6"></div>
+   <div class="head6">RV mask check <span id="flags6"></span></div>
+   <div id="check6"></div>
+   <button id="method6">Model &amp; export details</button>
+  </div>
+  <div id="mid6">
+   <div id="scene6">
+    <canvas id="heart6" aria-label="Interactive heart and selected patch"></canvas>
+    <div id="views6"><button data-mode="volume">MRI cutaway</button><button data-mode="planning">Transparent</button><button data-mode="patch">Patch only</button></div>
+    <div id="visualPlan65"><label id="radiusLabel65">Opening <input type="range" id="radius65" min="30" max="135" value="76" aria-label="Opening radius"><output id="r65"></output></label><label id="alphaLabel65" hidden>Opacity <input type="range" id="alpha65" min="5" max="90" value="24"><output id="a65">24%</output></label><button id="cover65" aria-pressed="true" title="Switch between an overlay and depth-tested patch">Overlay on</button></div><div id="corner6"><button id="focus6">Zoom to patch</button><button id="reset6">Reset view</button></div>
+    <div id="legend6"><span>Patch</span><span>Outside RV</span></div>
+    <div id="large6" hidden></div>
+   </div>
+   <div id="lower6">
+    <div class="head6"><span>Estimated pressure along tunnel</span><div id="key6"></div></div>
+    <div id="chart6"></div>
+   </div>
+  </div>
+  <div class="rail6" id="out6">
+   <div class="head6">Flat patch <button id="expand6">Enlarge ↗</button></div>
+   <div id="flat6"></div>
+   <div id="error6"></div>
+   <div class="head6">Export files</div>
+   <div id="files6">
+    <button id="pdf6"><span>Plan report<small>Review + template · 2 pages</small></span><b>PDF ↓</b></button>
+    <button id="paper6"><span>Patch template<small>A4 · actual size · 50 mm check</small></span><b>PDF ↓</b></button>
+    <button id="solid6"><span>Tunnel solid<small>Flat base and capped ends</small></span><b>STL ↓</b></button>
+    <button id="blood6"><span>Heart blood pool<small>Largest connected MRI label union</small></span><b>STL ↓</b></button>
+   </div>
+   <div class="warn6">Paper mock-up only. No seam allowance. Verify print scale and inspect STL meshes before use.</div>
+  </div>
+ </div>
+ <div id="foot6"><b>Research only</b><span>Estimated anchors · synthetic patch · steady flow</span><span id="hint6">Drag to rotate · scroll to zoom</span></div>
+</section>
+<footer><span id="coords"></span><i class="line"></i><span id="status"></span><span class="rightnote" id="hint"></span></footer>
+</div>
+<dialog id="modal"></dialog>
+<div id="live" role="status" aria-live="polite"></div>
+<script src="/data.js"></script><script src="/volume.js"></script><script src="/surface.js"></script><script src="/shape4.js"></script><script src="/tunnels.js"></script><script src="/solver5.js"></script><script src="/field5.js"></script><script src="/charts5.js"></script><script src="/flow5.js"></script><script src="/geometry6.js"></script><script src="/report6.js"></script><script src="/plan6.js"></script><template id="notices65"><pre>SlicerHeart testing data · PDA_CT.nrrd
+https://github.com/SlicerHeart/SlicerHeart/releases/tag/TestingData
+BSD 3-Clause License
+
+Copyright (c) 2021, SlicerHeart Contributors (https://github.com/SlicerHeart/SlicerHeart)
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+   contributors may be used to endorse or promote products derived from
+   this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS &quot;AS IS&quot;
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+@kitware/vtk.js
+/*=========================================================================
+
+  Program:   Visualization Toolkit - JS
+  Module:    Copyright.txt
+
+Copyright (c) 2016 Ken Martin, Will Schroeder, Bill Lorensen
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+ * Redistributions of source code must retain the above copyright notice,
+   this list of conditions and the following disclaimer.
+
+ * Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+ * Neither name of Ken Martin, Will Schroeder, or Bill Lorensen nor the names
+   of any contributors may be used to endorse or promote products derived
+   from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS ``AS IS&#x27;&#x27;
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED. IN NO EVENT SHALL THE AUTHORS OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+=========================================================================
+
+gl-matrix
+Copyright (c) 2015-2021, Brandon Jones, Colin MacKenzie IV.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+seedrandom
+/*
+Copyright 2019 David Bau.
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+&quot;Software&quot;), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+
+spark-md5
+            DO WHAT THE FUCK YOU WANT TO PUBLIC LICENSE
+                    Version 2, December 2004
+
+ Copyright (C) 2015 André Cruz &lt;amdfcruz@gmail.com&gt;
+
+ Everyone is permitted to copy and distribute verbatim or modified
+ copies of this license document, and changing it is allowed as long
+ as the name is changed.
+
+            DO WHAT THE FUCK YOU WANT TO PUBLIC LICENSE
+   TERMS AND CONDITIONS FOR COPYING, DISTRIBUTION AND MODIFICATION
+
+  0. You just DO WHAT THE FUCK YOU WANT TO.
+
+
+fast-deep-equal
+MIT License
+
+Copyright (c) 2017 Evgeny Poberezkin
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</pre></template><template id="slicerTerms"><pre>CTA Cardio is a cropped, axis-reordered derivative of 3D Slicer sample data.
+All or portions of this licensed product (such portions are the "Software") have been obtained under license from The Brigham and Women's Hospital, Inc. and are subject to the following terms and conditions:
+
+
+For more information, please see:
+
+                      https://www.slicer.org
+
+The 3D Slicer license below is a BSD style license, with extensions
+to cover contributions and other issues specific to 3D Slicer.
+
+
+3D Slicer Contribution and Software License Agreement ("Agreement")
+Version 1.0 (December 20, 2005)
+
+This Agreement covers contributions to and downloads from the 3D
+Slicer project ("Slicer") maintained by The Brigham and Women's
+Hospital, Inc. ("Brigham"). Part A of this Agreement applies to
+contributions of software and/or data to Slicer (including making
+revisions of or additions to code and/or data already in Slicer). Part
+B of this Agreement applies to downloads of software and/or data from
+Slicer. Part C of this Agreement applies to all transactions with
+Slicer. If you distribute Software (as defined below) downloaded from
+Slicer, all of the paragraphs of Part B of this Agreement must be
+included with and apply to such Software.
+
+Your contribution of software and/or data to Slicer (including prior
+to the date of the first publication of this Agreement, each a
+"Contribution") and/or downloading, copying, modifying, displaying,
+distributing or use of any software and/or data from Slicer
+(collectively, the "Software") constitutes acceptance of all of the
+terms and conditions of this Agreement. If you do not agree to such
+terms and conditions, you have no right to contribute your
+Contribution, or to download, copy, modify, display, distribute or use
+the Software.
+
+PART A. CONTRIBUTION AGREEMENT - License to Brigham with Right to
+Sublicense ("Contribution Agreement").
+
+1. As used in this Contribution Agreement, "you" means the individual
+   contributing the Contribution to Slicer and the institution or
+   entity which employs or is otherwise affiliated with such
+   individual in connection with such Contribution.
+
+2. This Contribution Agreement applies to all Contributions made to
+   Slicer, including without limitation Contributions made prior to
+   the date of first publication of this Agreement. If at any time you
+   make a Contribution to Slicer, you represent that (i) you are
+   legally authorized and entitled to make such Contribution and to
+   grant all licenses granted in this Contribution Agreement with
+   respect to such Contribution; (ii) if your Contribution includes
+   any patient data, all such data is de-identified in accordance with
+   U.S. confidentiality and security laws and requirements, including
+   but not limited to the Health Insurance Portability and
+   Accountability Act (HIPAA) and its regulations, and your disclosure
+   of such data for the purposes contemplated by this Agreement is
+   properly authorized and in compliance with all applicable laws and
+   regulations; and (iii) you have preserved in the Contribution all
+   applicable attributions, copyright notices and licenses for any
+   third party software or data included in the Contribution.
+
+3. Except for the licenses granted in this Agreement, you reserve all
+   right, title and interest in your Contribution.
+
+4. You hereby grant to Brigham, with the right to sublicense, a
+   perpetual, worldwide, non-exclusive, no charge, royalty-free,
+   irrevocable license to use, reproduce, make derivative works of,
+   display and distribute the Contribution. If your Contribution is
+   protected by patent, you hereby grant to Brigham, with the right to
+   sublicense, a perpetual, worldwide, non-exclusive, no-charge,
+   royalty-free, irrevocable license under your interest in patent
+   rights covering the Contribution, to make, have made, use, sell and
+   otherwise transfer your Contribution, alone or in combination with
+   any other code.
+
+5. You acknowledge and agree that Brigham may incorporate your
+   Contribution into Slicer and may make Slicer available to members
+   of the public on an open source basis under terms substantially in
+   accordance with the Software License set forth in Part B of this
+   Agreement. You further acknowledge and agree that Brigham shall
+   have no liability arising in connection with claims resulting from
+   your breach of any of the terms of this Agreement.
+
+6. YOU WARRANT THAT TO THE BEST OF YOUR KNOWLEDGE YOUR CONTRIBUTION
+   DOES NOT CONTAIN ANY CODE THAT REQUIRES OR PRESCRIBES AN "OPEN
+   SOURCE LICENSE" FOR DERIVATIVE WORKS (by way of non-limiting
+   example, the GNU General Public License or other so-called
+   "reciprocal" license that requires any derived work to be licensed
+   under the GNU General Public License or other "open source
+   license").
+
+PART B. DOWNLOADING AGREEMENT - License from Brigham with Right to
+Sublicense ("Software License").
+
+1. As used in this Software License, "you" means the individual
+   downloading and/or using, reproducing, modifying, displaying and/or
+   distributing the Software and the institution or entity which
+   employs or is otherwise affiliated with such individual in
+   connection therewith. The Brigham and Women's Hospital,
+   Inc. ("Brigham") hereby grants you, with right to sublicense, with
+   respect to Brigham's rights in the software, and data, if any,
+   which is the subject of this Software License (collectively, the
+   "Software"), a royalty-free, non-exclusive license to use,
+   reproduce, make derivative works of, display and distribute the
+   Software, provided that:
+
+(a) you accept and adhere to all of the terms and conditions of this
+Software License;
+
+(b) in connection with any copy of or sublicense of all or any portion
+of the Software, all of the terms and conditions in this Software
+License shall appear in and shall apply to such copy and such
+sublicense, including without limitation all source and executable
+forms and on any user documentation, prefaced with the following
+words: "All or portions of this licensed product (such portions are
+the "Software") have been obtained under license from The Brigham and
+Women's Hospital, Inc. and are subject to the following terms and
+conditions:"
+
+(c) you preserve and maintain all applicable attributions, copyright
+notices and licenses included in or applicable to the Software;
+
+(d) modified versions of the Software must be clearly identified and
+marked as such, and must not be misrepresented as being the original
+Software; and
+
+(e) you consider making, but are under no obligation to make, the
+source code of any of your modifications to the Software freely
+available to others on an open source basis.
+
+2. The license granted in this Software License includes without
+   limitation the right to (i) incorporate the Software into
+   proprietary programs (subject to any restrictions applicable to
+   such programs), (ii) add your own copyright statement to your
+   modifications of the Software, and (iii) provide additional or
+   different license terms and conditions in your sublicenses of
+   modifications of the Software; provided that in each case your use,
+   reproduction or distribution of such modifications otherwise
+   complies with the conditions stated in this Software License.
+
+3. This Software License does not grant any rights with respect to
+   third party software, except those rights that Brigham has been
+   authorized by a third party to grant to you, and accordingly you
+   are solely responsible for (i) obtaining any permissions from third
+   parties that you need to use, reproduce, make derivative works of,
+   display and distribute the Software, and (ii) informing your
+   sublicensees, including without limitation your end-users, of their
+   obligations to secure any such required permissions.
+
+4. The Software has been designed for research purposes only and has
+   not been reviewed or approved by the Food and Drug Administration
+   or by any other agency. YOU ACKNOWLEDGE AND AGREE THAT CLINICAL
+   APPLICATIONS ARE NEITHER RECOMMENDED NOR ADVISED. Any
+   commercialization of the Software is at the sole risk of the party
+   or parties engaged in such commercialization. You further agree to
+   use, reproduce, make derivative works of, display and distribute
+   the Software in compliance with all applicable governmental laws,
+   regulations and orders, including without limitation those relating
+   to export and import control.
+
+5. The Software is provided "AS IS" and neither Brigham nor any
+   contributor to the software (each a "Contributor") shall have any
+   obligation to provide maintenance, support, updates, enhancements
+   or modifications thereto. BRIGHAM AND ALL CONTRIBUTORS SPECIFICALLY
+   DISCLAIM ALL EXPRESS AND IMPLIED WARRANTIES OF ANY KIND INCLUDING,
+   BUT NOT LIMITED TO, ANY WARRANTIES OF MERCHANTABILITY, FITNESS FOR
+   A PARTICULAR PURPOSE AND NON-INFRINGEMENT. IN NO EVENT SHALL
+   BRIGHAM OR ANY CONTRIBUTOR BE LIABLE TO ANY PARTY FOR DIRECT,
+   INDIRECT, SPECIAL, INCIDENTAL, EXEMPLARY OR CONSEQUENTIAL DAMAGES
+   HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY ARISING IN ANY WAY
+   RELATED TO THE SOFTWARE, EVEN IF BRIGHAM OR ANY CONTRIBUTOR HAS
+   BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES. TO THE MAXIMUM
+   EXTENT NOT PROHIBITED BY LAW OR REGULATION, YOU FURTHER ASSUME ALL
+   LIABILITY FOR YOUR USE, REPRODUCTION, MAKING OF DERIVATIVE WORKS,
+   DISPLAY, LICENSE OR DISTRIBUTION OF THE SOFTWARE AND AGREE TO
+   INDEMNIFY AND HOLD HARMLESS BRIGHAM AND ALL CONTRIBUTORS FROM AND
+   AGAINST ANY AND ALL CLAIMS, SUITS, ACTIONS, DEMANDS AND JUDGMENTS
+   ARISING THEREFROM.
+
+6. None of the names, logos or trademarks of Brigham or any of
+   Brigham's affiliates or any of the Contributors, or any funding
+   agency, may be used to endorse or promote products produced in
+   whole or in part by operation of the Software or derived from or
+   based on the Software without specific prior written permission
+   from the applicable party.
+
+7. Any use, reproduction or distribution of the Software which is not
+   in accordance with this Software License shall automatically revoke
+   all rights granted to you under this Software License and render
+   Paragraphs 1 and 2 of this Software License null and void.
+
+8. This Software License does not grant any rights in or to any
+   intellectual property owned by Brigham or any Contributor except
+   those rights expressly granted hereunder.
+
+PART C. MISCELLANEOUS
+
+This Agreement shall be governed by and construed in accordance with
+the laws of The Commonwealth of Massachusetts without regard to
+principles of conflicts of law. This Agreement shall supercede and
+replace any license terms that you may have agreed to previously with
+respect to Slicer.
+</pre></template><script src="/kit65.js"></script><script src="/reference65.js"></script><script src="/compare65.js"></script><script src="/casepaths.js"></script><script src="/examples.js"></script><script src="/viewer.js"></script>
+</body></html>

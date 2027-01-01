@@ -1,0 +1,85 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Surgical Baffle Planner</title><link rel="icon" href="data:,"><style>/*@css*/</style></head>
+<body data-step="1">
+<header><strong>Surgical Baffle Planner</strong><nav aria-label="Planning steps">
+<button class="on"><b>1</b>MRI segmentation</button><button><b>2</b>3D heart reconstruction</button><button><b>3</b>Candidate generation</button><button><b>4</b>Candidate ranking</button>
+</nav><select id="study" aria-label="MRI study"><option value="025">Study 025</option><option value="035">Study 035</option><option value="000">Study 000</option><option value="034">Study 034</option></select></header>
+<main>
+<aside id="rail">
+<div id="anatomy"><button id="import" class="wide">Import MRI…</button>
+<div class="pad"><div class="line"><h2>Structures</h2><button id="toggle" class="link">Hide all</button></div>
+<div id="layers"></div><button class="wide" id="center">Focus on VSD</button><button id="whole" class="wide">Whole heart</button></div>
+<div class="pad"><label>Heart opacity<output id="opacityVal">100%</output></label><input type="range" id="opacity" aria-label="Heart opacity" min="0" max="100" value="100">
+<label><input id="overlay" type="checkbox" checked>VSD in foreground</label>
+<label><input id="fillVsd" type="checkbox" checked>Fill VSD</label><label><input id="cut" type="checkbox">Cut through heart</label>
+<input hidden type="range" id="depth" min="-50" max="50" value="0" aria-label="Cut depth"></div>
+<div class="pad s1"><label>Mask opacity<output id="maskval"></output></label><input type="range" aria-label="Mask opacity" id="mask" min="0" max="100" value="46">
+<label><input type="checkbox" checked id="crosshair">Crosshairs</label><label><input type="checkbox" id="intersect">Tunnel on MRI</label>
+<details><summary>Image adjustments</summary>
+<label>Zoom<output id="zoomVal"></output></label><input type="range" id="zoom" min="50" max="440" value="100" aria-label="Slice zoom">
+<label>Window<output id="winVal"></output></label><input type="range" id="win" min="5" max="510" value="255" aria-label="Window">
+<label>Level<output id="levVal"></output></label><input type="range" id="lev" min="0" max="255" value="128" aria-label="Level">
+<button id="resetImage">Reset contrast</button></details></div>
+<div class="pad" id="vsdFacts"><h3>VSD measurements</h3><div id="area"></div>
+<details><summary>Export segmentation</summary><p>Separate NIfTI files for the eight reference labels and the saved VSD mask on the same MRI grid.</p><div class="row"><button id="dlMask">Structures</button><button id="dlVsd">VSD</button></div></details><details id="source"><summary>Study information</summary><p>Adapted MRI and structure labels from <a href="https://doi.org/10.6084/m9.figshare.c.7074755.v2" target="_blank" rel="noopener">Pace et al. · HVSMR-2.0 · CC BY 4.0</a>. The VSD overlay and candidate designs are saved planner outputs.</p></details></div>
+</div>
+<div id="candidates">
+<div class="pad" id="routeBar"><div class="group" id="pool"><button class="on">In heart</button><button>Local model</button></div>
+<div id="routeFinder" class="routeOnly"><div class="line"><h2>Candidates</h2><small>288</small></div>
+<div class="row"><input type="search" placeholder="Find candidate #" id="find" aria-label="Find candidate by number"><button id="favorites" title="Show saved candidates" aria-label="Show saved candidates">☆</button></div>
+<button class="wide" id="compare">Compare two designs</button>
+<div class="group" id="slots" hidden><button>A</button><button>B</button></div></div></div>
+<div id="browse" class="routeOnly"></div><div id="localPool"><div class="pad"><div class="line"><h2>Candidates</h2><small id="count"></small></div><p id="ordering"></p><button id="run" hidden class="wide">Generate again</button></div>
+<div id="list"></div></div></div>
+</aside>
+<section id="desktop">
+<div id="tools">
+<div class="group s1" id="orientation"><button class="on">Standard</button><button>VSD planes</button></div>
+<div class="group s1" id="imageTools"><button title="Locate"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v7m0 6v7M2 12h7m6 0h7M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg>Locate</button><button title="Pan"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M12 3v18M9 6l3-3 3 3M6 15l-3-3 3-3M9 18l3 3 3-3M18 9l3 3-3 3"/></svg>Pan</button><button title="Zoom"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 16l5 5M18 10a8 8 0 1 0-16 0 8 8 0 1 0 16 0M10 6v8M6 10h8"/></svg>Zoom</button><button title="Window"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M12 3v18M16 5v14m3-11v8"/></svg>Window</button><button title="Ruler"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 17L17 2l5 5L7 22zM7 12l3 3m0-6 2 2m1-5 3 3"/></svg>Ruler</button></div><button class="s1" id="clearRuler" hidden>Clear</button><div class="group s2" id="render"><button class="on">Structures</button><button>Tissue</button><button>Volume</button></div>
+<div class="group routeOnly" id="parts"><button class="on">Joined</button><button>Patch</button><button>Support</button><button>Tunnel</button></div>
+<button id="focusPatch" class="routeOnly">Zoom to patch</button><button id="expandPlan" class="routeOnly">Expand</button>
+<div class="group planning" id="modes"><button class="on">Joined</button><button>Patch</button><button>Wall</button><button>Section</button><button>Pattern</button></div>
+<div class="spacer"></div><button id="labels" class="s1 on">Masks</button><button id="fit">Reset view</button>
+</div>
+<div id="images"><div id="model"><canvas id="heart" aria-label="Interactive 3D heart"></canvas><b class="tag" id="heartTitle">3D heart</b><button class="expand s1" id="open3d">Enlarge</button>
+<div id="angles"><button>Front</button><button>Side</button><button>Top</button></div></div>
+<div id="second" hidden><canvas id="heartB" aria-label="Second design"></canvas><b class="tag" id="tagB"></b></div>
+<div id="routeLegend" class="routeOnly"><span>Patch</span><span>Support</span><span>VSD</span><span>Aortic end</span></div></div>
+<div class="routeOnly" id="routeControls">
+<div class="bar"><div class="group" id="camera"><button>Whole heart</button><button>Oblique</button><button>VSD end</button><button>Aortic end</button></div>
+<div class="spacer"></div><label>Heart opacity<input type="range" id="routeOpacity" min="0" max="100" value="21"><output id="routeValue">21%</output></label></div>
+<div class="bar"><label><input type="checkbox" id="seams" checked>Seams</label><label><input type="checkbox" id="rimOn" checked>VSD rim</label><label><input type="checkbox" id="marker" checked>Section</label><label><input type="checkbox" id="reveal">Cutaway</label><label><input type="checkbox" id="through" checked>Overlay</label><label><input type="checkbox" id="line">Centerline</label></div>
+<div class="bar"><button id="scan">Scan</button>VSD<input type="range" id="station" min="0" max="48" value="18" aria-label="Tunnel section">Aorta<button id="narrow">Narrowest</button></div>
+</div>
+<div id="mesh"><canvas id="surface" aria-label="3D patch"></canvas><canvas id="paper"></canvas><b class="tag" id="patchName"></b>
+<div id="legend"><span>Patch</span><span>Wall</span><span>VSD</span><span>Aortic outlet</span></div></div>
+<div class="planning bar" id="patchControls"><label id="alphaLine">Patch opacity<input id="alpha" type="range" min="0" max="100" value="84"></label>
+<label id="section" hidden>Cross section<input type="range" min="1" max="111" id="slice" value="56"><output id="pos">50%</output></label>
+<div class="spacer"></div><button id="obj">Export OBJ</button><button id="svg">Export pattern</button></div>
+<div id="notice" hidden><h2 id="reason"></h2><p id="explain"></p><button id="back">Inspect MRI</button></div>
+</section>
+<aside id="routeInfo" class="routeOnly">
+<div class="pad"><div class="line"><h2 id="routeName"></h2><button id="star" aria-label="Save candidate">☆</button></div><button id="exportSelected" class="wide">Export 3D model</button><div id="routeStats"></div></div>
+<div class="pad"><div class="line"><h3>Section MRI</h3><small id="where"></small></div><canvas id="crossMRI"></canvas><div id="dimensions"></div><button class="wide" id="inspect">Inspect on MRI</button></div>
+<div class="pad s4"><h3>Ranking criteria</h3><p>Lower scores rank first. Each measure is scaled across this study. The score combines samples outside the right ventricle (50%), estimated viscous loss (25%) and tunnel volume (25%).</p><button id="exportRoutes" class="wide">Export ranking</button></div>
+<div class="pad" id="exportBox"><h3>3D geometry</h3><p>Modeled tunnel from the marked VSD to the estimated aortic opening.</p></div></aside>
+<aside id="scores" class="planning">
+<div id="summary" class="pad"></div><div id="metrics" class="pad"></div>
+<div class="pad s4"><h3>Ranking rule</h3><p>Lowest aortic loss within the pulmonary limit. Simulated results come first, then model estimates. Over-limit designs appear last.</p><button id="csv" class="wide">Export ranking</button></div>
+</aside>
+</main>
+<footer><span id="foot"></span><div class="spacer"></div><button id="next">Next →</button></footer>
+<div id="busy">Loading MRI…</div>
+<dialog id="exportDialog"><form method="dialog"><button class="close">Close</button></form><h2 id="exportTitle">Export design</h2>
+<p id="exportStudy"></p><h3>Heart and tunnel</h3>
+<p>Includes the heart structures, patch, support, path and both openings as separate objects. The heart is translucent red to keep the tunnel visible.</p>
+<button id="glb" class="wide">Download heart with tunnel · GLB</button>
+<h3>Individual parts</h3><p>Surface meshes in MRI coordinates, in millimeters.</p>
+<button id="patchObj" class="wide">Patch only · OBJ</button><button id="tunnelObj" class="wide">Tunnel only · OBJ</button>
+<button id="patchStl" class="wide">Patch with 1 mm display thickness · STL</button>
+<p>STL thickness is for display. Inspect the mesh in a slicer before printing.</p></dialog>
+<dialog id="importDialog"><form method="dialog"><button class="close">Close</button></form><h2>Import MRI</h2><p>Open a NIfTI file (.nii or .nii.gz) or select the slices of one uncompressed DICOM MRI series. Files stay in this browser tab.</p>
+<input id="scanInput" type="file" multiple aria-label="MRI scan or DICOM series">
+<p>Matching studies open with saved results. Other scans open in the MRI and 3D viewers.</p>
+<p id="importStatus" role="alert"></p><button id="readScan" class="wide">Open scan</button></dialog>
+<script>/*@scripts*/</script></body></html>

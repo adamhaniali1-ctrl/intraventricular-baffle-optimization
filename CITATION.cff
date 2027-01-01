@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "Please cite the version of the software you used and acknowledge source datasets separately."
+title: "Automated Design and Hemodynamic Optimization of Intraventricular Baffles for Congenital Heart Repair"
+type: software
+version: "1.0.0"
+authors:
+  - family-names: Ali
+    given-names: Adam
+repository-code: "https://github.com/adamhaniali1-ctrl/intraventricular-baffle-optimization"
+keywords:
+  - congenital heart disease
+  - computational geometry
+  - cardiac MRI
+  - graph neural networks

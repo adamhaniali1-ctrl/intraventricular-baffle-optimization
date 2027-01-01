@@ -1,0 +1,1561 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Surgical Baffle Planner</title>
+    <link rel="icon" href="data:," />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: dark;
+        --bg: #111923;
+        --rail: #151e29;
+        --border: #2b3847;
+        --sub: #a8bbcf;
+        --accent: #84dace;
+        --hover: #223142;
+        --text: #edf4fc;
+      }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font:
+          14px Plex,
+          Arial,
+          sans-serif;
+        margin: 0;
+        display: grid;
+        grid-template-rows: 66px minmax(0, 1fr) 48px;
+        height: 100dvh;
+        min-height: 550px;
+        font-variant-numeric: tabular-nums;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+      }
+      button,
+      select {
+        background: #1c2836;
+        border: 1px solid #384859;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 13px;
+        white-space: nowrap;
+      }
+      button:hover,
+      select:hover {
+        background: #2a3d51;
+      }
+      button:disabled {
+        opacity: 0.48;
+        cursor: default;
+      }
+      button.on {
+        color: #b2f5eb;
+        border-color: #427e7b;
+        background: #1a3f43;
+      }
+      button:focus-visible,
+      select:focus-visible {
+        outline: 2px solid var(--accent);
+      }
+      header,
+      nav,
+      nav button,
+      strong,
+      .row,
+      .line,
+      footer,
+      #tools,
+      .group,
+      label,
+      .bar,
+      #angles,
+      #legend,
+      #legend span {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      header,
+      footer {
+        padding: 0 18px;
+        justify-content: space-between;
+        gap: 16px;
+        border-bottom: 1px solid var(--border);
+      }
+      strong {
+        font-size: 19px;
+        letter-spacing: -0.5px;
+        white-space: nowrap;
+      }
+      strong svg {
+        width: 32px;
+        height: 35px;
+      }
+      nav {
+        height: 100%;
+        gap: 0;
+      }
+      nav button {
+        height: 100%;
+        border: 0;
+        border-radius: 0;
+        border-bottom: 2px solid transparent;
+        background: none;
+        color: var(--sub);
+        padding: 3px clamp(10px, 1.4vw, 28px) 0;
+        font-size: 14px;
+      }
+      nav b {
+        width: 24px;
+        height: 24px;
+        display: grid;
+        place-items: center;
+        border: 1px solid #495c70;
+        border-radius: 50%;
+        font-size: 12px;
+      }
+      nav button.on {
+        background: linear-gradient(transparent, #193538);
+        border-color: var(--accent);
+        color: #ecfffc;
+      }
+      nav .on b,
+      #next {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #092a2c;
+        font-weight: 700;
+      }
+      #next:hover {
+        background: #a5f4e9;
+      }
+      main {
+        display: flex;
+        min-height: 0;
+      }
+      aside {
+        width: clamp(218px, 19.4vw, 292px);
+        background: var(--rail);
+        border-right: 1px solid var(--border);
+        overflow: auto;
+        scrollbar-width: thin;
+        scrollbar-color: #3e5061 transparent;
+      }
+      .pad {
+        padding: 16px 18px;
+        border-bottom: 1px solid var(--border);
+      }
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h2 {
+        font-size: 16px;
+      }
+      h3 {
+        font-size: 14px;
+      }
+      p,
+      small,
+      footer,
+      output,
+      summary {
+        font-size: 13px;
+        color: var(--sub);
+      }
+      p {
+        margin-top: 9px;
+        line-height: 1.48;
+      }
+      .line {
+        justify-content: space-between;
+      }
+      .link {
+        border: 0;
+        color: var(--accent);
+        padding: 3px;
+        background: none;
+      }
+      #layers {
+        margin: 10px -6px 8px;
+      }
+      .layer {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 6px;
+        border-radius: 5px;
+        min-height: 32px;
+      }
+      .layer:hover {
+        background: var(--hover);
+      }
+      .layer label {
+        flex: 1;
+        cursor: pointer;
+      }
+      .layer button {
+        font-size: 12px;
+        color: var(--accent);
+        padding: 3px 5px;
+        background: none;
+        border: 0;
+        opacity: 0;
+      }
+      .layer:is(:hover, :focus-within) button,
+      .layer.solo button {
+        opacity: 1;
+      }
+      .layer:last-child {
+        border-top: 1px solid var(--border);
+        margin-top: 5px;
+        padding-top: 5px;
+      }
+      .layer small {
+        font-size: 11px;
+      }
+      i,
+      #legend span:before {
+        display: inline-block;
+        content: "";
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--c);
+      }
+      input {
+        accent-color: var(--accent);
+        margin: 0;
+      }
+      input[type="checkbox"] {
+        width: 14px;
+        height: 14px;
+      }
+      input[type="range"] {
+        width: 100%;
+        height: 14px;
+        margin: 12px 0;
+      }
+      output {
+        margin-left: auto;
+      }
+      details {
+        margin-top: 14px;
+      }
+      summary {
+        cursor: pointer;
+      }
+      details[open] summary {
+        margin-bottom: 12px;
+      }
+      .wide {
+        width: 100%;
+        margin-top: 6px;
+      }
+      label + label {
+        margin-top: 12px;
+      }
+      .row {
+        margin-top: 10px;
+      }
+      #desktop {
+        flex: 1;
+        min-width: 0;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        background: #05080d;
+      }
+      #tools,
+      .bar {
+        padding: 10px 14px;
+        background: var(--bg);
+        border-bottom: 1px solid var(--border);
+      }
+      .bar {
+        border-top: 1px solid var(--border);
+      }
+      .bar input {
+        width: clamp(65px, 13vw, 235px);
+        margin: 0;
+      }
+      .spacer {
+        flex: 1;
+      }
+      .group {
+        gap: 0;
+      }
+      .group button {
+        border-radius: 0;
+        margin-left: -1px;
+      }
+      .group button:first-child {
+        border-radius: 6px 0 0 6px;
+      }
+      .group button:last-child {
+        border-radius: 0 6px 6px 0;
+      }
+      .group button.on {
+        z-index: 1;
+      }
+      #images {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: 1fr 1fr;
+        gap: 2px;
+        background: var(--border);
+        flex: 1;
+        min-height: 0;
+      }
+      .slice,
+      #model,
+      #mesh {
+        position: relative;
+        min-height: 0;
+        min-width: 0;
+        background: #05080d;
+        overflow: hidden;
+      }
+      #model {
+        order: 4;
+      }
+      canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+        cursor: grab;
+      }
+      canvas:active {
+        cursor: grabbing;
+      }
+      .slice canvas {
+        cursor: crosshair;
+      }
+      .slice .split,
+      .slice .rail,
+      .tag,
+      .expand,
+      #angles,
+      #legend,
+      .sliceHint {
+        position: absolute;
+        z-index: 1;
+      }
+      .slice .split,
+      .slice .rail {
+        left: 12px;
+        right: 12px;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        justify-content: space-between;
+        pointer-events: none;
+      }
+      .slice .split,
+      .tag,
+      .expand {
+        top: 10px;
+      }
+      .tag {
+        left: 12px;
+        pointer-events: none;
+      }
+      .expand {
+        right: 12px;
+      }
+      .slice button,
+      .expand,
+      #angles button,
+      .slice b,
+      .tag,
+      .slice output,
+      #legend,
+      .sliceHint {
+        font-size: 12px;
+        background: #111b27dd;
+        padding: 4px 9px;
+        border-radius: 4px;
+        pointer-events: auto;
+      }
+      .slice b,
+      .tag {
+        border-left: 3px solid var(--c, var(--accent));
+      }
+      .slice:nth-child(2) {
+        --c: #f18a92;
+      }
+      .slice:nth-child(3) {
+        --c: #8ae5bc;
+      }
+      .slice:nth-child(4) {
+        --c: #8fc9ff;
+      }
+      .slice .rail {
+        bottom: 4px;
+      }
+      .rail input {
+        flex: 1;
+        pointer-events: auto;
+        accent-color: var(--c);
+      }
+      .rail output {
+        min-width: 69px;
+        text-align: center;
+      }
+      .sliceHint {
+        top: 48px;
+        left: 12px;
+      }
+      #angles,
+      #legend {
+        bottom: 13px;
+        left: 50%;
+        transform: translateX(-50%);
+        gap: 6px;
+        white-space: nowrap;
+      }
+      #legend {
+        gap: 14px;
+        pointer-events: none;
+      }
+      #legend span:nth-child(1) {
+        --c: #ffbf49;
+      }
+      #legend span:nth-child(2) {
+        --c: #c54858;
+      }
+      #legend span:nth-child(3) {
+        --c: #ff68aa;
+      }
+      #legend span:nth-child(4) {
+        --c: #49d5ff;
+      }
+      #mesh {
+        flex: 1;
+      }
+      #paper {
+        cursor: default;
+      }
+      #scores {
+        border: 0;
+        border-left: 1px solid var(--border);
+        width: clamp(224px, 20vw, 310px);
+      }
+      #list button {
+        width: 100%;
+        border: 0;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 18px;
+        border-radius: 0;
+        background: transparent;
+        font-size: 14px;
+        align-items: center;
+      }
+      #list button:hover {
+        background: var(--hover);
+      }
+      #list button.on {
+        box-shadow: inset 3px 0 var(--accent);
+        background: #1c383f;
+      }
+      #list small {
+        font-size: 12px;
+      }
+      #summary b {
+        display: block;
+        margin-top: 6px;
+        font-size: 23px;
+        color: var(--accent);
+      }
+      .warn {
+        color: #ffc386;
+      }
+      dl {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 10px 6px;
+        margin: 10px 0 0;
+        font-size: 13px;
+      }
+      dd {
+        margin: 0;
+        text-align: right;
+      }
+      dt {
+        color: var(--sub);
+      }
+      #notice,
+      #busy {
+        position: absolute;
+        inset: 0;
+        z-index: 5;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #0d151f;
+        text-align: center;
+        padding: 28px;
+      }
+      #notice p {
+        max-width: 430px;
+        margin-bottom: 15px;
+      }
+      #busy {
+        position: fixed;
+      }
+      footer {
+        border-top: 1px solid var(--border);
+        font-size: 12px;
+      }
+      a {
+        color: var(--sub);
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      [hidden],
+      body:not([data-step="1"]) .s1,
+      body:not([data-step="2"]) .s2,
+      body:not([data-step="4"]) .s4,
+      body:not(.plan) :is(.planning, #mesh, #candidates),
+      .plan :is(#images, #anatomy),
+      body[data-step="2"] .slice,
+      #images.large > :not(.large),
+      body[data-step="3"] #scores:empty {
+        display: none !important;
+      }
+      body[data-step="2"] #images,
+      #images.large {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr;
+      }
+      @media (max-width: 1190px) {
+        nav button {
+          font-size: 13px;
+          padding: 0 9px;
+          gap: 6px;
+        }
+        strong {
+          font-size: 16px;
+        }
+        header {
+          padding: 0 10px;
+          gap: 6px;
+        }
+        .pad {
+          padding: 13px;
+        }
+        .layer {
+          font-size: 13px;
+        }
+        #tools,
+        .bar {
+          padding: 8px;
+          gap: 5px;
+        }
+        button {
+          padding: 6px 8px;
+        }
+      }
+      @media (max-width: 1050px) {
+        body {
+          grid-template-rows: 94px minmax(0, 1fr) 42px;
+        }
+        header {
+          flex-wrap: wrap;
+          gap: 0;
+          padding-top: 7px;
+        }
+        nav {
+          order: 3;
+          height: 48px;
+          width: 100%;
+        }
+        nav button {
+          flex: 1;
+          justify-content: center;
+        }
+        #scores {
+          width: 195px;
+        }
+        aside {
+          width: 204px;
+        }
+        .plan #rail {
+          width: 155px;
+        }
+        .plan #tools,
+        .bar {
+          flex-wrap: wrap;
+        }
+        #list button {
+          padding: 8px 10px;
+        }
+        footer a {
+          display: none;
+        }
+      }
+      @media (max-height: 780px) {
+        .pad {
+          padding: 10px 13px;
+        }
+        .layer {
+          min-height: 27px;
+        }
+        #layers {
+          margin-top: 6px;
+          margin-bottom: 4px;
+        }
+        .slice button,
+        .expand {
+          font-size: 11px;
+        }
+      }
+      @media (max-width: 790px) {
+        body {
+          height: auto;
+          min-height: 100dvh;
+          grid-template-rows: auto auto auto;
+        }
+        header {
+          padding: 8px;
+        }
+        nav {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          height: auto;
+          margin-top: 5px;
+        }
+        nav button {
+          justify-content: start;
+          padding: 6px;
+          font-size: 12px;
+        }
+        main {
+          display: flex;
+          flex-direction: column;
+        }
+        #desktop {
+          order: -1;
+          min-height: 64dvh;
+        }
+        #images {
+          grid-template-columns: 1fr;
+          grid-template-rows: repeat(4, 285px);
+        }
+        #images.large,
+        body[data-step="2"] #images {
+          grid-template-rows: 60dvh;
+        }
+        #tools,
+        footer {
+          flex-wrap: wrap;
+          gap: 6px;
+        }
+        #tools button,
+        .bar button {
+          padding: 5px;
+          font-size: 12px;
+        }
+        aside,
+        #scores,
+        .plan #rail {
+          width: 100%;
+        }
+        #list {
+          max-height: 220px;
+          overflow: auto;
+        }
+        footer {
+          padding: 10px;
+        }
+        #legend {
+          gap: 7px;
+          font-size: 11px;
+        }
+      }
+      #list small.within {
+        color: #8ee1cc;
+      }
+      #list small.above {
+        color: #bdc9d6;
+      }
+      .layer:last-child {
+        white-space: nowrap;
+      }
+      .layer:last-child button {
+        max-width: 45px;
+      }
+      .warn,
+      #summary b.warn {
+        color: #f6c686;
+      }
+      header strong {
+        font-size: clamp(15px, 1.4vw, 19px);
+      }
+      nav button {
+        padding-inline: clamp(8px, 1.1vw, 20px);
+      }
+      #tools {
+        flex-wrap: wrap;
+      }
+      #tools button {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      #tools button svg {
+        width: 16px;
+        height: 16px;
+      }
+      #import {
+        margin: 10px 14px 0;
+        width: calc(100% - 28px);
+        color: var(--accent);
+      }
+      #imageTools {
+        margin-left: 7px;
+      }
+      #imageTools button {
+        padding-inline: 9px;
+      }
+      body:not(.routes) .routeOnly,
+      .routes
+        :is(
+          #localPool,
+          #scores,
+          #modes,
+          #mesh,
+          #patchControls,
+          #angles,
+          .slice
+        ),
+      body.plan.routes #images .slice,
+      body.expanded main > aside {
+        display: none !important;
+      }
+      body.plan.routes #images {
+        display: grid !important;
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr;
+        position: relative;
+      }
+      body.plan.routes #images.duo {
+        grid-template-columns: 1fr 1fr;
+      }
+      #second {
+        position: relative;
+        background: #05080d;
+        min-width: 0;
+        order: 5;
+      }
+      #tagB {
+        border-left-color: #46d9c0;
+      }
+      .routes #heartTitle {
+        border-left-color: #ffc361;
+      }
+      #candidates {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+      }
+      #routeBar {
+        flex-shrink: 0;
+      }
+      #pool button,
+      #slots button {
+        flex: 1;
+      }
+      #routeFinder .line {
+        margin-top: 14px;
+      }
+      #slots {
+        margin-top: 8px;
+      }
+      #find {
+        min-width: 0;
+        width: 100%;
+        padding: 7px 9px;
+        border-radius: 5px;
+        color: var(--text);
+        background: #0e1620;
+        border: 1px solid var(--border);
+        font-size: 13px;
+      }
+      #browse,
+      #localPool {
+        overflow: auto;
+        flex: 1;
+        scrollbar-width: thin;
+        scrollbar-color: #3e5061 transparent;
+      }
+      #browse button {
+        background: none;
+        border: none;
+        border-bottom: 1px solid #253241;
+        width: 100%;
+        border-radius: 0;
+        padding: 12px 17px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        justify-content: space-between;
+        font-size: 14px;
+      }
+      #browse button:hover {
+        background: var(--hover);
+      }
+      #browse button.on {
+        box-shadow: inset 3px 0 var(--accent);
+        background: #1c383f;
+        color: #b2f5eb;
+      }
+      #browse p {
+        padding: 10px;
+      }
+      .rankHead {
+        display: flex;
+        justify-content: space-between;
+        position: sticky;
+        top: 0;
+        background: #1b2634;
+        padding: 8px 16px;
+        font-size: 12px;
+        color: var(--sub);
+      }
+      #list button {
+        flex-wrap: wrap;
+        gap: 4px;
+        padding-block: 12px;
+      }
+      #routeInfo {
+        width: clamp(226px, 20.5vw, 310px);
+        border-left: 1px solid var(--border);
+        border-right: none;
+      }
+      #crossMRI {
+        width: 100%;
+        height: clamp(130px, 22vh, 242px);
+        position: relative;
+        display: block;
+        margin-top: 10px;
+        background: #030507;
+        cursor: default;
+      }
+      #routeControls .bar {
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 8px 12px;
+        font-size: 13px;
+        justify-content: center;
+      }
+      #routeControls .bar label {
+        margin-top: 0;
+        gap: 6px;
+      }
+      #routeOpacity {
+        width: clamp(65px, 8vw, 145px);
+      }
+      #station {
+        flex: 1;
+      }
+      #routeLegend {
+        display: flex;
+        position: absolute;
+        bottom: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #0b1621cf;
+        gap: 12px;
+        white-space: nowrap;
+        font-size: 12px;
+        padding: 6px 12px;
+        border-radius: 5px;
+        pointer-events: none;
+      }
+      #routeLegend span:before {
+        content: "";
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--c);
+        margin-right: 5px;
+      }
+      #exportSelected,
+      #glb,
+      #readScan {
+        background: var(--accent);
+        color: #07282b;
+        border-color: var(--accent);
+        font-weight: bold;
+      }
+      dialog {
+        color: var(--text);
+        background: var(--rail);
+        border: 1px solid #425268;
+        border-radius: 10px;
+        width: min(454px, 93vw);
+        padding: 23px;
+      }
+      dialog::backdrop {
+        background: #01070bbc;
+      }
+      dialog h2 {
+        margin: 5px 0 12px;
+      }
+      dialog h3 {
+        margin-top: 19px;
+      }
+      dialog p {
+        margin-bottom: 10px;
+      }
+      dialog .close {
+        float: right;
+      }
+      dialog button.wide {
+        padding: 10px;
+      }
+      dialog input {
+        width: 100%;
+        margin: 10px 0;
+      }
+      #importStatus {
+        color: #ffba8d;
+      }
+      #star {
+        font-size: 19px;
+        padding: 1px 7px;
+        color: #ffcd74;
+      }
+      #routeInfo .pad {
+        padding: 12px 14px;
+      }
+      @media (max-width: 1220px) {
+        #imageTools svg {
+          display: none;
+        }
+        #tools button {
+          padding-inline: 7px;
+        }
+        #routeControls .bar {
+          gap: 7px;
+        }
+        #routeControls .bar button {
+          font-size: 12px;
+          padding: 5px 7px;
+        }
+        #list button {
+          font-size: 13px;
+        }
+      }
+      @media (max-width: 1050px) {
+        .plan #rail {
+          width: 196px;
+        }
+        #routeInfo {
+          width: 202px;
+        }
+        #browse button {
+          font-size: 13px;
+          padding: 11px;
+        }
+        #routeInfo .pad {
+          padding: 11px;
+        }
+        #tools {
+          gap: 6px;
+        }
+        #imageTools {
+          margin-left: 0;
+        }
+        #routeControls .bar {
+          padding: 5px;
+        }
+        #routeControls .bar label {
+          font-size: 12px;
+        }
+        .routes #tools button {
+          font-size: 12px;
+        }
+      }
+      @media (max-width: 790px) {
+        .plan #rail,
+        #routeInfo {
+          width: 100%;
+        }
+        #browse {
+          max-height: 250px;
+          flex: none;
+        }
+        .routes #model,
+        .routes #second {
+          min-height: 340px;
+        }
+        body.plan.routes #images.duo {
+          grid-template-columns: 1fr;
+          grid-template-rows: 1fr 1fr;
+        }
+        #routeLegend {
+          font-size: 11px;
+          gap: 7px;
+        }
+        #routeControls .bar {
+          padding: 7px;
+        }
+        .routes #desktop {
+          min-height: 0;
+        }
+        #routeControls {
+          flex-shrink: 0;
+        }
+        #localPool {
+          flex: none;
+        }
+        #tools button {
+          font-size: 12px;
+        }
+      }
+      #routeLegend {
+        z-index: 3;
+      }
+      #routeControls .bar input[type="checkbox"] {
+        width: 14px;
+      }
+      #routeControls .bar:nth-child(2) {
+        column-gap: 18px;
+        padding-block: 12px;
+      }
+      .plan #angles {
+        display: none;
+      }
+      @media (max-width: 1140px) and (min-width: 1051px) {
+        header {
+          padding: 0 9px;
+          gap: 6px;
+        }
+        nav button {
+          font-size: 12.5px;
+          padding-inline: 8px;
+        }
+      }
+      #exportStudy {
+        margin-top: 18px;
+      }
+      .imported #vsdFacts,
+      .imported #center,
+      .imported #orientation,
+      .imported label:has(#fillVsd),
+      .imported label:has(#overlay),
+      .imported label:has(#intersect) {
+        display: none;
+      }
+      .noMask #layers,
+      .noMask #toggle,
+      .noMask #labels,
+      .noMask label:has(#maskval),
+      .noMask #mask {
+        display: none;
+      }
+      .noMask #layers + .wide {
+        display: none;
+      }
+      .layer:last-child:not([data-id="9"]) {
+        border: none;
+        margin-top: 0;
+        padding-top: 0;
+      }
+      #routeInfo .pad:first-child {
+        padding-bottom: 16px;
+      }
+      #routeInfo #exportSelected {
+        margin-top: 10px;
+      }
+      #model #heartTitle {
+        max-width: 75%;
+      }
+    </style>
+  </head>
+  <body data-step="1">
+    <header>
+      <strong>Surgical Baffle Planner</strong>
+      <nav aria-label="Planning steps">
+        <button class="on"><b>1</b>MRI segmentation</button
+        ><button><b>2</b>3D heart reconstruction</button
+        ><button><b>3</b>Candidate generation</button
+        ><button><b>4</b>Candidate ranking</button>
+      </nav>
+      <select id="study" aria-label="Study" disabled>
+        <option value="local">Local volume</option>
+      </select>
+    </header>
+    <main>
+      <aside id="rail">
+        <div id="anatomy">
+          <button id="import" class="wide">Import MRI…</button>
+          <div class="pad">
+            <div class="line">
+              <h2>Structures</h2>
+              <button id="toggle" class="link">Hide all</button>
+            </div>
+            <div id="layers"></div>
+            <button class="wide" id="center">Focus on VSD</button
+            ><button id="whole" class="wide">Whole heart</button>
+          </div>
+          <div class="pad">
+            <label>Heart opacity<output id="opacityVal">100%</output></label
+            ><input
+              type="range"
+              id="opacity"
+              aria-label="Heart opacity"
+              min="0"
+              max="100"
+              value="100"
+            />
+            <label
+              ><input id="overlay" type="checkbox" checked />VSD in
+              foreground</label
+            >
+            <label><input id="fillVsd" type="checkbox" checked />Fill VSD</label
+            ><label><input id="cut" type="checkbox" />Cut through heart</label>
+            <input
+              hidden
+              type="range"
+              id="depth"
+              min="-50"
+              max="50"
+              value="0"
+              aria-label="Cut depth"
+            />
+          </div>
+          <div class="pad s1">
+            <label>Mask opacity<output id="maskval"></output></label
+            ><input
+              type="range"
+              aria-label="Mask opacity"
+              id="mask"
+              min="0"
+              max="100"
+              value="46"
+            />
+            <label
+              ><input type="checkbox" checked id="crosshair" />Crosshairs</label
+            ><label
+              ><input type="checkbox" id="intersect" />Tunnel on MRI</label
+            >
+            <details>
+              <summary>Image adjustments</summary>
+              <label>Zoom<output id="zoomVal"></output></label
+              ><input
+                type="range"
+                id="zoom"
+                min="50"
+                max="440"
+                value="100"
+                aria-label="Slice zoom"
+              />
+              <label>Window<output id="winVal"></output></label
+              ><input
+                type="range"
+                id="win"
+                min="5"
+                max="510"
+                value="255"
+                aria-label="Window"
+              />
+              <label>Level<output id="levVal"></output></label
+              ><input
+                type="range"
+                id="lev"
+                min="0"
+                max="255"
+                value="128"
+                aria-label="Level"
+              />
+              <button id="resetImage">Reset contrast</button>
+            </details>
+          </div>
+          <div class="pad" id="vsdFacts">
+            <h3>Predicted VSD</h3>
+            <div id="area"></div>
+            <details>
+              <summary>Export segmentation</summary>
+              <p>
+                Separate NIfTI files for the eight reference labels and the
+                predicted opening on the same MRI grid.
+              </p>
+              <div class="row">
+                <button id="dlMask">Structures</button
+                ><button id="dlVsd">VSD</button>
+              </div>
+            </details>
+          </div>
+        </div>
+        <div id="candidates">
+          <div class="pad" id="routeBar">
+            <div class="group" id="pool">
+              <button class="on">In heart</button><button>Local model</button>
+            </div>
+            <div id="routeFinder" class="routeOnly">
+              <div class="line">
+                <h2>Candidates</h2>
+                <small>288</small>
+              </div>
+              <div class="row">
+                <input
+                  type="search"
+                  placeholder="Find candidate #"
+                  id="find"
+                  aria-label="Find candidate by number"
+                /><button
+                  id="favorites"
+                  title="Show saved candidates"
+                  aria-label="Show saved candidates"
+                >
+                  ☆
+                </button>
+              </div>
+              <button class="wide" id="compare">Compare two designs</button>
+              <div class="group" id="slots" hidden>
+                <button>A</button><button>B</button>
+              </div>
+            </div>
+          </div>
+          <div id="browse" class="routeOnly"></div>
+          <div id="localPool">
+            <div class="pad">
+              <div class="line">
+                <h2>Candidates</h2>
+                <small id="count"></small>
+              </div>
+              <p id="ordering"></p>
+              <button id="run" hidden class="wide">Generate again</button>
+            </div>
+            <div id="list"></div>
+          </div>
+        </div>
+      </aside>
+      <section id="desktop">
+        <div id="tools">
+          <div class="group s1" id="orientation">
+            <button class="on">Standard</button><button>VSD planes</button>
+          </div>
+          <div class="group s1" id="imageTools">
+            <button title="Locate">
+              <svg
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M12 2v7m0 6v7M2 12h7m6 0h7M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"
+                /></svg
+              >Locate</button
+            ><button title="Pan">
+              <svg
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M3 12h18M12 3v18M9 6l3-3 3 3M6 15l-3-3 3-3M9 18l3 3 3-3M18 9l3 3-3 3"
+                /></svg
+              >Pan</button
+            ><button title="Zoom">
+              <svg
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M16 16l5 5M18 10a8 8 0 1 0-16 0 8 8 0 1 0 16 0M10 6v8M6 10h8"
+                /></svg
+              >Zoom</button
+            ><button title="Window">
+              <svg
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M12 3v18M16 5v14m3-11v8"
+                /></svg
+              >Window</button
+            ><button title="Ruler">
+              <svg
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M2 17L17 2l5 5L7 22zM7 12l3 3m0-6 2 2m1-5 3 3" /></svg
+              >Ruler
+            </button>
+          </div>
+          <button class="s1" id="clearRuler" hidden>Clear</button>
+          <div class="group s2" id="render">
+            <button class="on">Structures</button><button>Tissue</button
+            ><button>Volume</button>
+          </div>
+          <div class="group routeOnly" id="parts">
+            <button class="on">Joined</button><button>Patch</button
+            ><button>Support</button><button>Tunnel</button>
+          </div>
+          <button id="focusPatch" class="routeOnly">Zoom to patch</button
+          ><button id="expandPlan" class="routeOnly">Expand</button>
+          <div class="group planning" id="modes">
+            <button class="on">Joined</button><button>Patch</button
+            ><button>Wall</button><button>Section</button
+            ><button>Pattern</button>
+          </div>
+          <div class="spacer"></div>
+          <button id="labels" class="s1 on">Masks</button
+          ><button id="fit">Reset view</button>
+        </div>
+        <div id="images">
+          <div id="model">
+            <canvas id="heart" aria-label="Interactive 3D heart"></canvas
+            ><b class="tag" id="heartTitle">3D heart</b
+            ><button class="expand s1" id="open3d">Enlarge</button>
+            <div id="angles">
+              <button>Front</button><button>Side</button><button>Top</button>
+            </div>
+          </div>
+          <div id="second" hidden>
+            <canvas id="heartB" aria-label="Second design"></canvas
+            ><b class="tag" id="tagB"></b>
+          </div>
+          <div id="routeLegend" class="routeOnly">
+            <span>Patch</span><span>Support</span><span>VSD</span
+            ><span>Aortic end</span>
+          </div>
+        </div>
+        <div class="routeOnly" id="routeControls">
+          <div class="bar">
+            <div class="group" id="camera">
+              <button>Whole heart</button><button>Oblique</button
+              ><button>VSD end</button><button>Aortic end</button>
+            </div>
+            <div class="spacer"></div>
+            <label
+              >Heart opacity<input
+                type="range"
+                id="routeOpacity"
+                min="0"
+                max="100"
+                value="21"
+              /><output id="routeValue">21%</output></label
+            >
+          </div>
+          <div class="bar">
+            <label><input type="checkbox" id="seams" checked />Seams</label
+            ><label><input type="checkbox" id="rimOn" checked />VSD rim</label
+            ><label><input type="checkbox" id="marker" checked />Section</label
+            ><label><input type="checkbox" id="reveal" />Cutaway</label
+            ><label><input type="checkbox" id="through" checked />Overlay</label
+            ><label><input type="checkbox" id="line" />Centerline</label>
+          </div>
+          <div class="bar">
+            <button id="scan">Scan</button>VSD<input
+              type="range"
+              id="station"
+              min="0"
+              max="48"
+              value="18"
+              aria-label="Tunnel section"
+            />Aorta<button id="narrow">Narrowest</button>
+          </div>
+        </div>
+        <div id="mesh">
+          <canvas id="surface" aria-label="3D patch"></canvas
+          ><canvas id="paper"></canvas><b class="tag" id="patchName"></b>
+          <div id="legend">
+            <span>Patch</span><span>Wall</span><span>VSD</span
+            ><span>Aortic outlet</span>
+          </div>
+        </div>
+        <div class="planning bar" id="patchControls">
+          <label id="alphaLine"
+            >Patch opacity<input
+              id="alpha"
+              type="range"
+              min="0"
+              max="100"
+              value="84"
+          /></label>
+          <label id="section" hidden
+            >Cross section<input
+              type="range"
+              min="1"
+              max="111"
+              id="slice"
+              value="56"
+            /><output id="pos">50%</output></label
+          >
+          <div class="spacer"></div>
+          <button id="obj">Export OBJ</button
+          ><button id="svg">Export pattern</button>
+        </div>
+        <div id="notice" hidden>
+          <h2 id="reason"></h2>
+          <p id="explain"></p>
+          <button id="back">Inspect MRI</button>
+        </div>
+      </section>
+      <aside id="routeInfo" class="routeOnly">
+        <div class="pad">
+          <div class="line">
+            <h2 id="routeName"></h2>
+            <button id="star" aria-label="Save candidate">☆</button>
+          </div>
+          <button id="exportSelected" class="wide">Export 3D model</button>
+          <div id="routeStats"></div>
+        </div>
+        <div class="pad">
+          <div class="line">
+            <h3>Section MRI</h3>
+            <small id="where"></small>
+          </div>
+          <canvas id="crossMRI"></canvas>
+          <div id="dimensions"></div>
+          <button class="wide" id="inspect">Inspect on MRI</button>
+        </div>
+        <div class="pad s4">
+          <h3>Ranking criteria</h3>
+          <p>
+            Lower scores rank first. Each measure is scaled across this study.
+            The score combines samples outside the right ventricle (50%),
+            estimated viscous loss (25%) and tunnel volume (25%).
+          </p>
+          <button id="exportRoutes" class="wide">Export ranking</button>
+        </div>
+        <div class="pad" id="exportBox">
+          <h3>3D geometry</h3>
+          <p>
+            Modeled tunnel from the predicted VSD to the estimated aortic
+            opening.
+          </p>
+        </div>
+      </aside>
+      <aside id="scores" class="planning">
+        <div id="summary" class="pad"></div>
+        <div id="metrics" class="pad"></div>
+        <div class="pad s4">
+          <h3>Ranking rule</h3>
+          <p>
+            Lowest aortic loss within the pulmonary limit. Simulated results
+            come first, then model estimates. Over-limit designs appear last.
+          </p>
+          <button id="csv" class="wide">Export ranking</button>
+        </div>
+      </aside>
+    </main>
+    <footer>
+      <span id="foot"></span>
+      <div class="spacer"></div>
+      <a
+        href="https://doi.org/10.6084/m9.figshare.c.7074755.v2"
+        target="_blank"
+        rel="noopener"
+        >Pace et al. · HVSMR-2.0 · CC BY 4.0</a
+      ><button id="next">Next →</button>
+    </footer>
+    <div id="busy">
+      Open a local volume to begin.<button id="reopen">Import MRI</button>
+    </div>
+    <dialog id="exportDialog">
+      <form method="dialog"><button class="close">Close</button></form>
+      <h2 id="exportTitle">Export design</h2>
+      <p id="exportStudy"></p>
+      <h3>Heart and tunnel</h3>
+      <p>
+        Includes the heart structures, patch, support, path and both openings as
+        separate objects. The heart is transparent to reveal the tunnel.
+      </p>
+      <button id="glb" class="wide">Download heart with tunnel · GLB</button>
+      <h3>Individual parts</h3>
+      <p>Surface meshes in MRI coordinates, in millimeters.</p>
+      <button id="patchObj" class="wide">Patch only · OBJ</button
+      ><button id="tunnelObj" class="wide">Tunnel only · OBJ</button>
+      <button id="patchStl" class="wide">
+        Patch with 1 mm display thickness · STL
+      </button>
+      <p>
+        STL thickness is for display. Inspect the mesh in a slicer before
+        printing.
+      </p>
+    </dialog>
+    <dialog id="importDialog">
+      <form method="dialog"><button class="close">Close</button></form>
+      <h2>Import MRI</h2>
+      <p>
+        Open a NIfTI file (.nii or .nii.gz) or select the slices of one
+        uncompressed DICOM MRI series. Files stay in this browser tab.
+      </p>
+      <h3>Scan</h3>
+      <input id="scanInput" type="file" multiple />
+      <h3>Optional segmentation</h3>
+      <p>
+        Aligned NIfTI labels 1–8 in the order used by the eight heart
+        structures.
+      </p>
+      <input id="maskInput" type="file" accept=".nii,.gz" />
+      <p>
+        Imported scans support slice inspection and 3D viewing. This source
+        edition omits the prepared studies. Use only synthetic or authorized
+        de-identified data. For research only.
+      </p>
+      <p id="importStatus" role="alert"></p>
+      <button id="readScan" class="wide">Open scan</button>
+    </dialog>
+    <script src="node_modules/dicom-parser/dist/dicomParser.min.js"></script>
+    <script src="volume.js"></script>
+    <script src="planner.js"></script>
+  </body>
+</html>

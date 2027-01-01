@@ -1,0 +1,153 @@
+#extraCT65,
+#bench65 {
+  width: 100%;
+  border: 1px solid #446b8f;
+  background: #213d59;
+  color: #d0ebff;
+  justify-content: center;
+  font-size: 13px;
+}
+#extraCT65:hover,
+#bench65:hover {
+  background: #32597c;
+}
+#study46 #extraCT65 {
+  font-weight: 600;
+}
+#study46 #swap46 {
+  font-size: 12px;
+  min-height: 25px;
+}
+#transfer46 .section {
+  gap: 6px;
+}
+#engineWrap65,
+#targetWrap65,
+#slabRow65 {
+  display: flex;
+  gap: 4px;
+  flex-direction: column;
+  font-size: 12px;
+  color: #b8c6d5;
+}
+#targetWrap65,
+#engineWrap65 {
+  display: grid;
+  grid-template-columns: 65px minmax(0, 1fr);
+  align-items: center;
+}
+#engine65,
+#target65 {
+  font-size: 12px;
+  color: #f3f6fc;
+  width: 100%;
+  min-width: 0;
+}
+#vtkHint65 {
+  font-size: 11px;
+  color: #ffcf87;
+}
+#model #vtk65 {
+  z-index: 0;
+}
+#modal:has(#lab65) {
+  width: min(97vw, 1550px);
+  max-width: none;
+}
+#screens65 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px;
+  margin: 13px 0;
+  background: #07090b;
+}
+#screens65 section {
+  min-width: 0;
+  background: #000;
+}
+#screens65 section div {
+  background: #242a32;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+#screens65 output {
+  color: #9fd5ff;
+}
+#screens65 img,
+#screens65 canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+#lab65 p,
+.meta65 {
+  margin: 7px 0;
+  color: #bfccdb;
+  font-size: 13px;
+}
+#lab65 #result65 {
+  color: #b8e1ff;
+  font-weight: 600;
+}
+#visualPlan65 {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  top: 45px;
+  left: 10px;
+  gap: 6px;
+}
+#visualPlan65 label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  background: #121922cf;
+  color: #e0e9f2;
+  border-radius: 3px;
+  padding: 6px 9px;
+}
+#visualPlan65 input {
+  width: 86px;
+  margin: 0;
+}
+#visualPlan65 output {
+  min-width: 45px;
+}
+#visualPlan65 #cover65 {
+  font-size: 12px;
+  background: #172231eb;
+  border: 1px solid #43556b;
+}
+#visualPlan65 #cover65[aria-pressed="true"] {
+  color: #ffda8f;
+}
+@media (max-width: 1000px) {
+  #screens65 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #screens65 section {
+    max-width: 46vw;
+  }
+  #screens65 img,
+  #screens65 canvas {
+    max-height: 30vh;
+    object-fit: contain;
+  }
+}
+@media (max-height: 760px) {
+  #study46 {
+    padding-top: 5px;
+    padding-bottom: 5px;
+  }
+  #transfer46 .section {
+    padding-block: 5px;
+  }
+  #transfer46 select {
+    height: 27px;
+    padding-block: 3px;
+  }
+}

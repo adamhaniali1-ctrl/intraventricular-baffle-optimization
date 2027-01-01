@@ -1,0 +1,173 @@
+@font-face {
+  font-family: Plex;
+  src: url("/IBMPlexSans_400Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Plex;
+  src: url("/IBMPlexSans_700Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-display: swap;
+}
+.startup {
+  margin: 15vh auto;
+  width: min(90%, 500px);
+  display: grid;
+  gap: 16px;
+  height: max-content;
+}
+.startup button {
+  justify-self: start;
+}
+.saveState {
+  font-size: 13px;
+  color: #b8d6ef;
+  min-width: 84px;
+  gap: 5px;
+}
+.saveState svg.ico {
+  width: 15px;
+}
+.saveState.warn {
+  color: var(--warn);
+}
+.utils .synth {
+  padding: 0 7px;
+  color: #c4c8d1;
+}
+.currentFile {
+  min-width: 0;
+  justify-content: flex-start;
+}
+.currentFile span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.caseItem {
+  width: 100%;
+  border-bottom: 1px solid #40434a;
+  justify-content: space-between;
+  border-radius: 0;
+  padding: 10px 7px;
+}
+.caseItem > span {
+  display: grid;
+  min-width: 0;
+  text-align: left;
+  gap: 4px;
+}
+.caseItem b,
+.contract span,
+.popbody .val {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.caseItem strong {
+  font-size: 12px;
+  color: var(--blue);
+}
+.caseItem small,
+.contract small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.caseList {
+  max-height: 39vh;
+  overflow: auto;
+  border-block: 1px solid #494d53;
+  background: #1c1e22;
+}
+.caseItem:last-child {
+  border: 0;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#caseName {
+  padding: 9px;
+  border: 1px solid #6a7783;
+  background: #17191b;
+  border-radius: 2px;
+  width: 100%;
+}
+.contract {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px;
+}
+.contract small {
+  grid-column: 1/-1;
+}
+dialog .popbody {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (max-width: 1020px) {
+  .tools .case {
+    max-width: 205px;
+  }
+}
+@media (max-width: 820px) {
+  .tools .case {
+    max-width: 176px;
+  }
+  .utils .saveState {
+    min-width: 0;
+    padding: 5px;
+  }
+  .saveState span {
+    display: none;
+  }
+  .saveState.warn span {
+    display: inline;
+  }
+}
+@media (max-width: 620px) {
+  .tools .case button.currentFile:first-child {
+    display: flex;
+    font-size: 12px;
+  }
+  .tools .case {
+    max-width: 122px;
+  }
+  .tools .case .currentFile span {
+    max-width: 54px;
+  }
+  .tools .case button {
+    padding: 2px 4px;
+  }
+  .utils .saveState:first-of-type {
+    display: flex;
+  }
+  .utils [data-act="reset"] {
+    display: none;
+  }
+  .actions button {
+    padding: 6px 8px;
+    font-size: 13px;
+  }
+  .contract {
+    grid-template-columns: 1fr;
+  }
+}
+.contract .detailNote {
+  color: #a8cdff;
+}
+@media (min-width: 1071px) {
+  .saveState {
+    width: 106px;
+  }
+}
+@media (max-width: 940px) {
+  .remove-small {
+    display: none;
+  }
+}
+@media (max-width: 620px) {
+  footer > span:first-child,
+  footer > i.line {
+    display: none;
+  }
+}

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Baffle Planner · Uncertainty review</title><link rel="icon" href="/mark.svg"><link href="studio.css" rel="stylesheet"></head>
+<body data-page="design">
+<header><div class="brand"><img src="mark.svg" width="30" height="30" alt="">Baffle Planner</div>
+<nav id="nav"><button data-page="mri">MRI &amp; VSD</button><button data-page="search">Design search</button><button data-page="design">Legacy designs</button><button data-page="flow">Estimates</button></nav>
+<button id="inspectRisk">Uncertainty <span>23</span></button><div class="right"><a href="/viewer.html#patches">3D examples</a><button id="about">Study details</button></div></header>
+<div class="tools"><label>Study <select id="study" aria-label="MRI study"><option>034</option><option>000</option><option>025</option><option>035</option></select></label>
+<label id="variantField">VSD scenario <select id="scenario" aria-label="VSD scenario"></select></label><button id="primary">Primary</button><span class="engine" id="engine">Starting Slicer…</span><span id="scanInfo"></span>
+<div class="right"><span class="warning">Research only</span><a href="/viewer.html#anatomy">Original viewer ↗</a></div></div>
+<main>
+<aside id="left">
+<div id="studyTools">
+<div class="block riskRead"><div class="split"><h2>VSD uncertainty</h2></div><div id="rimData"></div><button id="inspectMRI" class="wide">Inspect all 23 outlines</button></div>
+<div class="block"><h2>Image planes</h2><div class="group" id="orient"><button data-view="rim">VSD aligned</button><button data-view="native">Standard</button></div>
+<button id="recenter" class="primary wide">Center on estimated VSD</button>
+<label><input type="checkbox" id="project" checked>Off-plane guide</label><label>Zoom <output id="zoomVal"></output></label><input type="range" id="zoom" min="50" max="440" value="135">
+<label>Window <output id="winVal"></output></label><input type="range" id="win" min="100" max="4200" step="10">
+<label>Level <output id="levVal"></output></label><input type="range" id="lev" min="0" max="3200" step="10">
+<button id="original">Reset contrast</button></div>
+<div class="block"><h2>Overlays</h2><label><input type="checkbox" id="vOverlay" checked><i class="pink"></i>Active VSD</label>
+<label><input type="checkbox" id="band" checked><i class="cyan"></i>Shape uncertainty</label>
+<label><input type="checkbox" id="reference">Chamber contours</label>
+<label><input type="checkbox" id="mriPass">Passage on MRI</label>
+<label><input type="checkbox" id="route3d"><span id="routeLabel">Show in 3D</span></label>
+<label><input type="checkbox" id="crosshair" checked>Crosshairs</label>
+<p id="rimFacts"></p><p>RimNet training example. No expert VSD trace. A dashed outline is a projection onto a different slice.</p></div>
+</div>
+<div id="listTools"><div class="block"><div class="split"><h2>Designs</h2><b id="count"></b></div>
+<div class="group" id="slots"><button data-slot="A">A</button><button data-slot="B">B</button></div>
+<div class="split"><button id="compare">Compare A / B</button><button id="swap" title="Swap A and B">Swap</button></div>
+<label class="field">Family<select id="family"><option>All shapes</option></select></label>
+<label class="field">Sort by<select id="sort"><option>Mask fit</option><option>Design ID</option><option>Shortest</option><option>Largest minimum area</option><option>Least volume</option><option>Lowest loss</option><option>Balanced</option><option>Robust rank</option><option>Primary rank</option><option>Worst RV mismatch</option></select></label>
+<div class="search"><input type="search" id="query" aria-label="Find a design" placeholder="Find ID or bend"><button id="saved" title="Show starred candidates">☆</button></div>
+<label class="small"><input type="checkbox" id="frontier">Current frontier only</label>
+</div><div class="heads"><span>ID / Route</span><span id="sortLabel">Outside RV</span></div><div id="designs"></div></div>
+</aside>
+<section id="middle">
+<div id="viewbar"><div class="group" id="parts"><button data-part="Joined">Joined</button><button data-part="Patch">Patch</button><button data-part="Support">Support</button><button data-part="Lumen">Passage</button></div>
+<div class="group" id="maps"><button data-field="speed">Mean speed</button><button data-field="pressure">Pressure</button></div>
+<div class="group" id="heartModes"><button data-style="model">Structures</button><button data-style="cut">VSD cutaway</button><button data-style="volume" id="ray">Volume</button></div>
+<div class="right"><button id="full" title="Enlarge 3D viewport">Expand</button><button id="reset">Fit</button></div></div>
+<div id="viewport">
+<div class="scene" id="sceneA"><canvas id="canvasA" aria-label="Interactive Slicer reconstruction"></canvas><div class="tag" id="tagA"></div></div>
+<div class="scene" id="sceneB" hidden><canvas id="canvasB" aria-label="Comparison reconstruction"></canvas><div class="tag" id="tagB"></div></div>
+<div id="mapkey"><span>0</span><i></i><span id="maxField"></span></div>
+<div id="legend"></div>
+</div>
+<div id="camera"><div id="angles" class="group"><button data-angle="fit">Oblique</button><button data-angle="in">VSD end</button><button data-angle="out">Aortic end</button><button data-angle="whole">Whole heart</button></div>
+<label>Heart <input id="opacity" aria-label="Heart opacity" type="range" min="0" max="100" value="18"><output id="opacityVal">18%</output></label></div>
+<div id="options"><label><input id="showRim" type="checkbox" checked><i class="pink"></i>VSD rim</label><label class="planOnly"><input id="planBand" type="checkbox">Uncertainty</label><label class="planOnly"><input id="seams" type="checkbox" checked>Seams</label><label class="planOnly"><input id="conflict" type="checkbox">Mask flags</label><label class="planOnly"><input id="mark" type="checkbox" checked>Section</label>
+<label><input id="windowed" type="checkbox">Cutaway</label><label class="mriOnly"><input id="fill" type="checkbox">Fill VSD</label>
+<label title="Draw the rim and passage in front of the anatomy. Turn off for true depth."><input type="checkbox" id="overlay" checked>Overlay</label><button id="layers">Layers</button></div>
+<div id="sectionRow"><button id="play">Scan</button><span>VSD</span><input id="station" type="range" aria-label="Section along passage" min="0" max="48" value="15"><span>Aorta</span><button id="tight">Narrowest</button></div>
+<div id="hint">Drag to rotate · Scroll to zoom · Shift-drag to pan</div>
+</section>
+<section id="images"></section>
+<aside id="right">
+<div class="block" id="dInfo"><div class="split"><h2 id="name">Design</h2><button id="star">☆ Save</button></div><div id="pair"></div></div>
+<div class="block" id="riskStats"></div><div class="block" id="crossSection"><div class="split"><h2>Section MRI</h2><span id="stationVal"></span></div><canvas id="stationCanvas" aria-label="MRI at selected passage section"></canvas><div id="localVal"></div><button class="wide" id="seeMRI">Inspect VSD on MRI →</button></div>
+<div id="flowBox" class="block"><h2>Steady flow estimate</h2><label>Inflow <output id="qval"></output></label><input id="rate" type="range" min="2" max="40" value="15">
+<div class="split"><h3>Loss vs. volume</h3><span>mmHg / mL</span></div><canvas id="scatter" aria-label="Loss versus volume. Select a point to load it."></canvas>
+<p>Click a point to select. Teal marks the frontier. Pressure uses a zero outlet reference. No full CFD.</p></div>
+<div class="block"><div id="quality"></div><div class="split"><button id="csv">All CSV</button><button id="export" class="primary">Export A / B</button></div><p id="status">The ZIP contains both 3D designs, a PDF comparison and paper outlines.</p></div>
+</aside>
+</main>
+<footer><span id="note">Local processing</span><span>Estimated anatomy · Unverified attachment · Research use only</span></footer>
+<div id="busy"><div><div class="progress"></div><h2 id="busyLabel">Reconstructing anatomy in Slicer…</h2><p id="busyDetail">Loading the MRI, reference surfaces and candidate library.</p><button id="retry" hidden>Retry</button></div></div>
+<dialog id="riskWindow"><form method="dialog"><button class="close">Close</button></form><div id="riskContents"></div></dialog>
+<dialog id="info"><form method="dialog"><button class="close">Close</button></form><div id="details"></div></dialog>
+<script src="volume.js"></script><script src="studio-surface.js"></script><script src="shape4.js"></script><script src="session.js"></script><script src="mpr.js"></script><script src="sensitivity.js"></script><script src="studio.js"></script>
+</body></html>

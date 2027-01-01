@@ -1,0 +1,383 @@
+body.review6 #app > .tools,
+body.review6 #app > main,
+body.review6 #app > footer {
+  display: none;
+}
+#plan6 {
+  grid-row: 2/-1;
+  display: grid;
+  grid-template-rows: 42px minmax(0, 1fr) 26px;
+  min-height: 0;
+  background: #0a0e13;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #dde5ee;
+  --side6: clamp(248px, 20.5vw, 310px);
+}
+#plan6 button {
+  font-size: 13px;
+  min-height: 26px;
+  padding: 4px 9px;
+}
+#desk6 {
+  display: grid;
+  grid-template-columns: var(--side6) minmax(360px, 1fr) max(
+      268px,
+      var(--side6)
+    );
+  min-height: 0;
+  gap: 1px;
+  overflow: auto;
+}
+#toolbar6,
+#source6,
+.head6,
+#foot6,
+.kv6,
+.title6,
+#files6 button,
+.ends6,
+#views6,
+#corner6,
+#legend6 {
+  display: flex;
+  align-items: center;
+}
+#toolbar6,
+#foot6 {
+  gap: 10px;
+  background: #2c3037;
+  border-bottom: 1px solid #070909;
+  padding: 0 12px;
+  overflow: auto;
+  white-space: nowrap;
+}
+#toolbar6 > * {
+  flex-shrink: 0;
+}
+#source6 button,
+#views6 button,
+#corner6 button {
+  border-radius: 3px;
+  background: #171c23ed;
+  border: 1px solid #465365;
+}
+#source6,
+#views6,
+#corner6 {
+  gap: 4px;
+}
+#plan6 button:hover {
+  background: #354454;
+}
+#source6 button[aria-pressed="true"] {
+  color: #ffd691;
+  border-color: #a37b37;
+  background: #503b22;
+}
+#views6 button[aria-pressed="true"] {
+  background: #244968;
+  color: #dcedfc;
+  border-color: #50779b;
+}
+#plan6 #study6 {
+  font-weight: 700;
+  justify-content: start;
+  width: calc(var(--side6) - 12px);
+  padding-left: 1px;
+  gap: 10px;
+  border-right: 1px solid #484e57;
+}
+#study6 svg:last-child {
+  margin-left: auto;
+}
+#plan6 #save6 {
+  padding: 5px 15px;
+}
+#plan6 #save6:disabled {
+  background: #24433e;
+  border-color: #437263;
+  color: #aff1de;
+  opacity: 1;
+}
+#status6 {
+  color: #c3ccda;
+  font-size: 12px;
+}
+#plan6 .rail6 {
+  background: #21252b;
+  overflow: auto;
+  min-height: 0;
+}
+.head6,
+.kv6,
+#files6 button,
+.title6,
+.ends6 {
+  justify-content: space-between;
+}
+.head6 {
+  background: #2e333b;
+  border-bottom: 1px solid #10141a;
+  border-top: 1px solid #373e49;
+  font-weight: 700;
+  height: 34px;
+  padding: 0 12px;
+  gap: 8px;
+}
+#plan6 .head6 button,
+#plan6 #method6,
+#saved6 {
+  font-weight: 400;
+  color: #a5d1fa;
+  padding: 3px 2px;
+}
+#plan6 #method6 {
+  margin: 5px 10px;
+}
+#summary6,
+#dims6,
+#check6,
+#error6 {
+  padding: 7px 13px 10px;
+}
+.title6 {
+  font-size: 17px;
+  font-weight: 700;
+  color: #ffcf84;
+}
+.title6 small {
+  font-size: 12px;
+  color: #e0e7ee;
+  font-weight: 400;
+}
+.sub6,
+.small6,
+.ends6,
+.warn6,
+#check6 p,
+#foot6 {
+  font-size: 12px;
+  color: #b3bfce;
+}
+.sub6 {
+  margin: 3px 0 6px;
+  color: #a7cadd;
+}
+.small6,
+#check6 p {
+  margin-top: 6px;
+}
+.kv6 {
+  min-height: 26px;
+  border-bottom: 1px solid #363e47;
+  gap: 10px;
+}
+.kv6 b {
+  font-weight: 400;
+  color: white;
+}
+#flags6 {
+  color: #ffc798;
+  font-weight: 400;
+}
+.track6 {
+  display: flex;
+  gap: 1px;
+  margin: 4px 0;
+  height: 10px;
+}
+.track6 i {
+  flex: 1;
+}
+#mid6 {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(270px, 1fr) clamp(142px, 22vh, 214px);
+  background: #10161f;
+}
+#scene6 {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  background: black;
+}
+#views6,
+#corner6,
+#legend6 {
+  position: absolute;
+}
+#views6 {
+  left: 10px;
+  top: 11px;
+}
+#corner6 {
+  bottom: 10px;
+  right: 10px;
+}
+#legend6 {
+  bottom: 14px;
+  left: 13px;
+  color: #ffcb77;
+  gap: 13px;
+  font-size: 12px;
+  text-shadow: 0 1px 3px black;
+}
+#legend6 span + span {
+  color: #ff8380;
+}
+#legend6 span:before,
+#key6 > *:before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 3px;
+  margin-right: 5px;
+  background: currentColor;
+  vertical-align: middle;
+}
+#heart6 {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+#heart6:active {
+  cursor: grabbing;
+}
+#lower6 {
+  display: grid;
+  grid-template-rows: 34px minmax(0, 1fr);
+}
+#chart6 svg {
+  width: 100%;
+  height: 100%;
+  fill: #bdccdd;
+  font:
+    11px Plex,
+    Arial;
+}
+#key6 {
+  color: #ffc46e;
+  font-weight: 400;
+}
+#key6 span {
+  color: #77d6ff;
+  margin-left: 15px;
+}
+#large6,
+#flat6 {
+  background-color: #0c151f;
+  background-image:
+    linear-gradient(#21304055 1px, transparent 1px),
+    linear-gradient(90deg, #21304055 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+#large6 {
+  position: absolute;
+  inset: 0;
+  cursor: zoom-out;
+}
+#flat6 svg {
+  width: 100%;
+  height: clamp(135px, 23vh, 239px);
+}
+#large6 svg {
+  width: 100%;
+  height: 100%;
+}
+#files6 button {
+  border-bottom: 1px solid #3b424b;
+  border-radius: 0;
+  width: 100%;
+  text-align: left;
+  padding: 9px 12px;
+  min-height: 53px;
+}
+#files6 small {
+  display: block;
+  font-size: 11.5px;
+  color: #b7c1ce;
+  margin-top: 2px;
+}
+#files6 b {
+  color: #9ecfff;
+  font-size: 12px;
+}
+.warn6 {
+  padding: 11px 13px;
+  color: #ebc79c;
+}
+#foot6 {
+  background: #1e2228;
+}
+#foot6 b {
+  color: #ffc985;
+}
+#hint6 {
+  margin-left: auto;
+}
+#analysis5 #make6 {
+  margin: auto 9px 4px;
+  min-height: 30px;
+}
+#right5 #links5 {
+  margin-top: 0;
+  padding: 5px 8px;
+}
+@media (max-width: 1320px) {
+  #app .stageTabs button {
+    padding-inline: 11px;
+  }
+  #app .brand {
+    width: auto;
+    margin-right: 15px;
+  }
+}
+@media (max-width: 1150px) {
+  #app .synth {
+    display: none;
+  }
+  #app .stageTabs button {
+    font-size: 13px;
+    padding-inline: 8px;
+  }
+  #plan6 {
+    --side6: 230px;
+  }
+  #legend6 {
+    bottom: 48px;
+  }
+}
+@media (max-height: 735px) {
+  #files6 button {
+    padding: 6px 11px;
+    min-height: 46px;
+  }
+  #plan6 .kv6 {
+    min-height: 24px;
+  }
+  .warn6 {
+    padding-top: 8px;
+  }
+}
+@media (max-width: 910px) {
+  #desk6 {
+    grid-template-columns: 215px minmax(370px, 1fr) 241px;
+  }
+  #app .stageTabs {
+    overflow: auto;
+  }
+  #plan6 {
+    overflow: auto;
+    font-size: 12px;
+  }
+  #plan6 button {
+    font-size: 12px;
+  }
+  #status6,
+  #hint6 {
+    display: none;
+  }
+}

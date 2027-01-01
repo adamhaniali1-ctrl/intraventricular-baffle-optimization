@@ -1,0 +1,28 @@
+{
+  "revision": "2026-12-28",
+  "name": "original",
+  "criteria": {
+    "mean": false,
+    "wins": true,
+    "large": false,
+    "cost": true,
+    "miss": true
+  },
+  "settings": [
+    "frozen",
+    10,
+    "both",
+    "local",
+    false,
+    "room"
+  ],
+  "neural_seeds": [
+    27,
+    43,
+    71
+  ],
+  "train_examples": 102,
+  "shortlist_fraction": 0.01,
+  "pressure_units": "nominal fixture units",
+  "minimum_candidates": 5
+}
